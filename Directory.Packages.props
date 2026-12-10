@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
 
   <ItemGroup>
@@ -29,7 +30,7 @@
     <!-- Only referenced on net472. Stay on 10.0.x: the 11.0.0 source generator emits UnsafeAccessor
          calls there, which .NET Framework cannot run, and fails with CS0122 against the internal
          UnsafeAccessorAttribute polyfill inside McMaster.Extensions.CommandLineUtils. -->
-    <PackageVersion Include="System.Text.Json" Version="10.0.15" />
+    <PackageVersion Include="System.Text.Json" Version="10.0.16" />
     <PackageVersion Include="TestableIO.System.IO.Abstractions.Analyzers" Version="2022.0.0" />
     <PackageVersion Include="TestableIO.System.IO.Abstractions" Version="23.1.1" />
     <PackageVersion Include="TestableIO.System.IO.Abstractions.TestingHelpers" Version="23.1.1" />
