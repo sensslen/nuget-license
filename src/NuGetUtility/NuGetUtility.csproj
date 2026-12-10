@@ -22,6 +22,8 @@
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
     <PackageReference Include="System.Collections.Immutable" />
+    <!-- Lifts the System.Text.Json version that Microsoft.Build and NuGet.ProjectModel pull in transitively. -->
+    <PackageReference Include="System.Text.Json" />
     <PackageReference Include="PolySharp">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
