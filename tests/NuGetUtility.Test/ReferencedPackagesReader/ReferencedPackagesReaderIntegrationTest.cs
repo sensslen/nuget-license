@@ -39,6 +39,9 @@ namespace NuGetUtility.Test.ReferencedPackagesReader
 
         private bool CannotRun() => !_canRun || _uut is null;
 
+        private static string GetTargetPath(string relativePath) =>
+            Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../targets", relativePath));
+
         [Test]
         public async Task SdkPublishExclusionsShould_CollectWindowsFrameworkReferences()
         {
@@ -47,7 +50,7 @@ namespace NuGetUtility.Test.ReferencedPackagesReader
                 return;
             }
 
-            string path = Path.GetFullPath("../../../../targets/WindowsPublishExclusions/WindowsPublishExclusions.csproj");
+            string path = GetTargetPath("WindowsPublishExclusions/WindowsPublishExclusions.csproj");
             IProject project = msBuild.GetProject(path);
             bool hasSdkExclusions = project.TryGetSdkPublishExclusions("net10.0-windows", null, out HashSet<string>? exclusions);
 
@@ -65,7 +68,7 @@ namespace NuGetUtility.Test.ReferencedPackagesReader
                 return;
             }
 
-            string project = Path.GetFullPath("../../../../targets/PublishExclusions/PublishExclusions.csproj");
+            string project = GetTargetPath("PublishExclusions/PublishExclusions.csproj");
             string[] packages = reader.GetInstalledPackages(project, true, framework, excludePublishFalse: true)
                 .ReferencedPackages.Select(package => package.Id).ToArray();
 
@@ -88,7 +91,7 @@ namespace NuGetUtility.Test.ReferencedPackagesReader
                 return;
             }
 
-            string path = Path.GetFullPath("../../../../targets/PackageReferenceProject/PackageReferenceProject.csproj");
+            string path = GetTargetPath("PackageReferenceProject/PackageReferenceProject.csproj");
 
             IEnumerable<PackageIdentity> result = _uut!.GetInstalledPackages(path, false).ReferencedPackages;
 
@@ -103,8 +106,7 @@ namespace NuGetUtility.Test.ReferencedPackagesReader
                 return;
             }
 
-            string path = Path.GetFullPath(
-                "../../../../targets/ProjectWithTransitiveReferences/ProjectWithTransitiveReferences.csproj");
+            string path = GetTargetPath("ProjectWithTransitiveReferences/ProjectWithTransitiveReferences.csproj");
 
             IEnumerable<PackageIdentity> result = _uut!.GetInstalledPackages(path, true).ReferencedPackages;
 
@@ -119,8 +121,7 @@ namespace NuGetUtility.Test.ReferencedPackagesReader
                 return;
             }
 
-            string path = Path.GetFullPath(
-                "../../../../targets/ProjectWithTransitiveNuget/ProjectWithTransitiveNuget.csproj");
+            string path = GetTargetPath("ProjectWithTransitiveNuget/ProjectWithTransitiveNuget.csproj");
 
             PackageIdentity[] result = _uut!.GetInstalledPackages(path, true).ReferencedPackages.ToArray();
 
@@ -139,8 +140,7 @@ namespace NuGetUtility.Test.ReferencedPackagesReader
                 return;
             }
 
-            string path = Path.GetFullPath(
-                "../../../../targets/ProjectWithoutNugetReferences/ProjectWithoutNugetReferences.csproj");
+            string path = GetTargetPath("ProjectWithoutNugetReferences/ProjectWithoutNugetReferences.csproj");
 
             IEnumerable<PackageIdentity> result = _uut!.GetInstalledPackages(path, false).ReferencedPackages;
 
@@ -157,8 +157,7 @@ namespace NuGetUtility.Test.ReferencedPackagesReader
                 return;
             }
 
-            string path = Path.GetFullPath(
-                "../../../../targets/VersionRangesProject/VersionRangesProject.csproj");
+            string path = GetTargetPath("VersionRangesProject/VersionRangesProject.csproj");
 
             IEnumerable<PackageIdentity> result = _uut!.GetInstalledPackages(path, includeTransitive).ReferencedPackages;
 
@@ -173,7 +172,7 @@ namespace NuGetUtility.Test.ReferencedPackagesReader
                 return;
             }
 
-            string path = Path.GetFullPath("../../../../targets/PackagesConfigProject/PackagesConfigProject.csproj");
+            string path = GetTargetPath("PackagesConfigProject/PackagesConfigProject.csproj");
 
             IEnumerable<PackageIdentity> result = _uut!.GetInstalledPackages(path, false).ReferencedPackages;
 
@@ -188,7 +187,7 @@ namespace NuGetUtility.Test.ReferencedPackagesReader
                 return;
             }
 
-            string path = Path.GetFullPath("../../../../targets/PackagesConfigProject/PackagesConfigProject.csproj");
+            string path = GetTargetPath("PackagesConfigProject/PackagesConfigProject.csproj");
 
             await Assert.That(() => _uut!.GetInstalledPackages(path, false))
                 .Throws<PackagesConfigReaderException>()
@@ -206,7 +205,7 @@ namespace NuGetUtility.Test.ReferencedPackagesReader
                 return;
             }
 
-            string path = Path.GetFullPath("../../../../targets/SimpleCppProject/SimpleCppProject.vcxproj");
+            string path = GetTargetPath("SimpleCppProject/SimpleCppProject.vcxproj");
 
             IEnumerable<PackageIdentity> result = _uut!.GetInstalledPackages(path, includeTransitive).ReferencedPackages;
 
@@ -223,7 +222,7 @@ namespace NuGetUtility.Test.ReferencedPackagesReader
                 return;
             }
 
-            string path = Path.GetFullPath("../../../../targets/SimpleCppProject/SimpleCppProject.vcxproj");
+            string path = GetTargetPath("SimpleCppProject/SimpleCppProject.vcxproj");
 
             await Assert.That(() => _uut!.GetInstalledPackages(path, includeTransitive))
                 .Throws<MsBuildAbstractionException>()
@@ -242,7 +241,7 @@ namespace NuGetUtility.Test.ReferencedPackagesReader
                 return;
             }
 
-            string path = Path.GetFullPath("../../../../targets/EmptyCppProject/EmptyCppProject.vcxproj");
+            string path = GetTargetPath("EmptyCppProject/EmptyCppProject.vcxproj");
 
             IEnumerable<PackageIdentity> result = _uut!.GetInstalledPackages(path, includeTransitive).ReferencedPackages;
 
@@ -259,7 +258,7 @@ namespace NuGetUtility.Test.ReferencedPackagesReader
                 return;
             }
 
-            string path = Path.GetFullPath("../../../../targets/EmptyCppProject/EmptyCppProject.vcxproj");
+            string path = GetTargetPath("EmptyCppProject/EmptyCppProject.vcxproj");
 
             await Assert.That(() => _uut!.GetInstalledPackages(path, includeTransitive))
                 .Throws<MsBuildAbstractionException>()
@@ -281,7 +280,7 @@ namespace NuGetUtility.Test.ReferencedPackagesReader
                 return;
             }
 
-            string path = Path.GetFullPath("../../../../targets/MultiTargetProjectWithDifferentDependencies/MultiTargetProjectWithDifferentDependencies.csproj");
+            string path = GetTargetPath("MultiTargetProjectWithDifferentDependencies/MultiTargetProjectWithDifferentDependencies.csproj");
 
             IEnumerable<PackageIdentity> result = _uut!.GetInstalledPackages(path, includeTransitive, framework).ReferencedPackages;
 
