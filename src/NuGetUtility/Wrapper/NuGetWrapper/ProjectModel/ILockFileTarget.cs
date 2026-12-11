@@ -8,6 +8,9 @@ namespace NuGetUtility.Wrapper.NuGetWrapper.ProjectModel
     public interface ILockFileTarget
     {
         INuGetFramework TargetFramework { get; }
+        string? TargetAlias { get; }
+        string? RuntimeIdentifier { get; }
         IEnumerable<ILockFileTargetLibrary> Libraries { get; }
+        HashSet<string> GetSdkPublishExcludedPackages(HashSet<string> excludedRoots);
     }
 }

@@ -3,6 +3,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.Build.Evaluation;
+using Microsoft.Build.Execution;
 
 namespace NuGetUtility.Wrapper.MsBuildWrapper
 {
@@ -11,6 +12,7 @@ namespace NuGetUtility.Wrapper.MsBuildWrapper
         private const string ProjectAssetsFile = "ProjectAssetsFile";
         private const string PackageReferenceItemType = "PackageReference";
         private const string TargetFrameworkProperty = "TargetFramework";
+        private const string ComputePackageReferencePublish = "_ComputePackageReferencePublish";
 
         public bool TryGetAssetsPath([NotNullWhen(true)] out string assetsFile)
         {
@@ -60,6 +62,37 @@ namespace NuGetUtility.Wrapper.MsBuildWrapper
             {
                 projectCollection.UnloadProject(targetProject);
             }
+        }
+
+        public bool TryGetSdkPublishExclusions(string targetFramework, string runtimeIdentifier, [NotNullWhen(true)] out HashSet<string>? packageIds)
+        {
+            packageIds = null;
+            var properties = new Dictionary<string, string>(project.GlobalProperties, StringComparer.OrdinalIgnoreCase)
+            {
+                [TargetFrameworkProperty] = targetFramework,
+                ["RuntimeIdentifier"] = runtimeIdentifier
+            };
+
+            using var projectCollection = new ProjectCollection();
+            var instance = new ProjectInstance(project.FullPath, properties, project.ToolsVersion, projectCollection);
+            if (!instance.Targets.ContainsKey(ComputePackageReferencePublish))
+            {
+                return false;
+            }
+
+            using var buildManager = new BuildManager();
+            var parameters = new BuildParameters(projectCollection) { EnableNodeReuse = false };
+            var request = new BuildRequestData(instance, [ComputePackageReferencePublish], null, BuildRequestDataFlags.ProvideProjectStateAfterBuild);
+            BuildResult result = buildManager.Build(parameters, request);
+            if (result.OverallResult != BuildResultCode.Success || result.ProjectStateAfterBuild is null)
+            {
+                throw new MsBuildAbstractionException($"Failed to compute SDK publish exclusions for {project.FullPath} ({instance.GetPropertyValue(TargetFrameworkProperty)}, {runtimeIdentifier}).");
+            }
+
+            packageIds = new HashSet<string>(
+                result.ProjectStateAfterBuild.GetItems("_ExcludeFromPublishPackageReference").Select(item => item.EvaluatedInclude),
+                StringComparer.OrdinalIgnoreCase);
+            return true;
         }
 
         public string FullPath => project.FullPath;

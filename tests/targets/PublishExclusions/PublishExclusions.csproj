@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <RuntimeIdentifiers>linux-x64;win-x64</RuntimeIdentifiers>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../PackageReferenceProject/PackageReferenceProject.csproj" />
+    <PackageReference Include="NSubstitute" Version="6.2.0" />
+    <PackageReference Update="NSubstitute" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net10.0'" />
+    <PackageReference Include="System.Diagnostics.EventLog" Version="6.0.0" />
+    <PackageReference Include="NSubstitute.Analyzers.CSharp" Version="1.0.17" PrivateAssets="all" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" PrivateAssets="all" Publish="true" />
+    <PackageReference Include="Serilog" Version="4.2.0" PrivateAssets="all;analyzers" />
+    <PackageReference Include="Humanizer.Core" Version="2.14.1" PrivateAssets="all" />
+    <PackageReference Update="Humanizer.Core" Publish="true" Condition="'$(RuntimeIdentifier)' == 'linux-x64'" />
+  </ItemGroup>
+</Project>

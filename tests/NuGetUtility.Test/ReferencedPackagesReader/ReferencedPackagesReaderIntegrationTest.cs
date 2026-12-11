@@ -38,6 +38,30 @@ namespace NuGetUtility.Test.ReferencedPackagesReader
         private bool CannotRun() => !_canRun || _uut is null;
 
         [Test]
+        [Arguments("net10.0", false)]
+        [Arguments("net11.0", true)]
+        public async Task GetInstalledPackagesShould_UseSdkPublishExclusionsForRestoredTargets(string framework, bool includesNSubstitute)
+        {
+            if (_uut is not { } reader)
+            {
+                return;
+            }
+
+            string project = Path.GetFullPath("../../../../targets/PublishExclusions/PublishExclusions.csproj");
+            string[] packages = reader.GetInstalledPackages(project, true, framework, excludePublishFalse: true)
+                .ReferencedPackages.Select(package => package.Id).ToArray();
+
+            await Assert.That(packages.Contains("NSubstitute")).IsEqualTo(includesNSubstitute);
+            await Assert.That(packages.Contains("Castle.Core")).IsEqualTo(includesNSubstitute);
+            await Assert.That(packages.Contains("System.Diagnostics.EventLog")).IsTrue();
+            await Assert.That(packages.Contains("NSubstitute.Analyzers.CSharp")).IsFalse();
+            await Assert.That(packages.Contains("Newtonsoft.Json")).IsTrue();
+            await Assert.That(packages.Contains("Serilog")).IsTrue();
+            await Assert.That(packages.Contains("Humanizer.Core")).IsTrue();
+            await Assert.That(packages.Contains("TinyCsvParser")).IsTrue();
+        }
+
+        [Test]
         public async Task GetInstalledPackagesShould_ReturnPackagesForActualProjectCorrectly()
         {
             if (CannotRun())

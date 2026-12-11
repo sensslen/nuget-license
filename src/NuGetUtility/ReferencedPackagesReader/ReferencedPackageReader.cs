@@ -23,8 +23,8 @@ namespace NuGetUtility.ReferencedPackagesReader
         /// Target framework moniker to evaluate. If null, all available target frameworks are evaluated.
         /// </param>
         /// <param name="excludePublishFalse">
-        /// True to exclude packages with Publish="false" metadata. When transitive dependencies are included,
-        /// packages reachable only through those excluded roots are also excluded.
+        /// Applies SDK publish exclusions to the restore graph, including its default for PrivateAssets="all".
+        /// Projects without the SDK target use explicit Publish="false" metadata.
         /// </param>
         /// <returns>
         /// The project together with its resolved package identities (from project assets or
@@ -68,7 +68,7 @@ namespace NuGetUtility.ReferencedPackagesReader
             packageFolders = assetsFile.PackageFolders.ToList();
 
             string? normalizedRequestedTargetFramework = NormalizeTargetFrameworkOrNull(targetFramework);
-            List<ILockFileTarget> selectedTargets = GetSelectedTargets(assetsFile, normalizedRequestedTargetFramework, targetFramework);
+            List<ILockFileTarget> selectedTargets = GetSelectedTargets(assetsFile, normalizedRequestedTargetFramework, targetFramework, excludePublishFalse);
 
             HashSet<ILockFileLibrary> referencedLibraries = [];
             PublishExclusionContext publishExclusionContext = new(normalizedRequestedTargetFramework);
@@ -112,7 +112,8 @@ namespace NuGetUtility.ReferencedPackagesReader
 
         private List<ILockFileTarget> GetSelectedTargets(ILockFile assetsFile,
             string? normalizedRequestedTargetFramework,
-            string? targetFramework)
+            string? targetFramework,
+            bool excludePublishFalse)
         {
             if (normalizedRequestedTargetFramework is null)
             {
@@ -120,7 +121,8 @@ namespace NuGetUtility.ReferencedPackagesReader
             }
 
             List<ILockFileTarget> selectedTargets = assetsFile.Targets
-                .Where(t => nuGetFrameworkUtility.IsEquivalent(normalizedRequestedTargetFramework, t.TargetFramework))
+                .Where(t => (excludePublishFalse && string.Equals(targetFramework, t.TargetAlias, StringComparison.OrdinalIgnoreCase)) ||
+                            nuGetFrameworkUtility.IsEquivalent(normalizedRequestedTargetFramework, t.TargetFramework))
                 .ToList();
             if (!selectedTargets.Any())
             {
@@ -136,6 +138,12 @@ namespace NuGetUtility.ReferencedPackagesReader
                                                              bool includeTransitive,
                                                              PublishExclusionContext context)
         {
+            string sdkTargetFramework = target.TargetAlias ?? nuGetFrameworkUtility.Normalize(target.TargetFramework);
+            if (project.TryGetSdkPublishExclusions(sdkTargetFramework, target.RuntimeIdentifier ?? string.Empty, out HashSet<string>? sdkExcludedRoots))
+            {
+                return target.GetSdkPublishExcludedPackages(sdkExcludedRoots);
+            }
+
             string targetFrameworkForPublishMetadata = context.NormalizedRequestedTargetFramework ?? nuGetFrameworkUtility.Normalize(target.TargetFramework);
             string targetFrameworkCacheKey = targetFrameworkForPublishMetadata ?? string.Empty;
 
