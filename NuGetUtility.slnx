@@ -57,6 +57,7 @@
     <Project Path="tests/targets/ProjectWithoutNugetReferences/ProjectWithoutNugetReferences.csproj" />
     <Project Path="tests/targets/ProjectWithTransitiveNuget/ProjectWithTransitiveNuget.csproj" />
     <Project Path="tests/targets/ProjectWithTransitiveReferences/ProjectWithTransitiveReferences.csproj" />
+    <Project Path="tests/targets/PublishExclusions/PublishExclusions.csproj" />
     <Project Path="tests/targets/SimpleCppProject/SimpleCppProject.vcxproj" Id="380fbd90-2cf0-4f83-a58e-eb98ce2eae15">
       <BuildType Solution="TestWindows|*" Project="Release" />
       <Build Solution="Debug|Any CPU" Project="false" />

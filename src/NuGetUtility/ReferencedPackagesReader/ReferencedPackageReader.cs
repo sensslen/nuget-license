@@ -23,8 +23,8 @@ namespace NuGetUtility.ReferencedPackagesReader
         /// Target framework moniker to evaluate. If null, all available target frameworks are evaluated.
         /// </param>
         /// <param name="excludePublishFalse">
-        /// True to exclude packages with Publish="false" metadata. When transitive dependencies are included,
-        /// packages reachable only through those excluded roots are also excluded.
+        /// Applies SDK publish exclusions to the restore graph, including its default for PrivateAssets="all".
+        /// Projects without the SDK target use explicit Publish="false" metadata.
         /// </param>
         /// <returns>
         /// The project together with its resolved package identities (from project assets or
@@ -65,10 +65,10 @@ namespace NuGetUtility.ReferencedPackagesReader
                 return false;
             }
 
-            packageFolders = assetsFile.PackageFolders.ToList();
+            packageFolders = assetsFile.PackageFolders.ToArray();
 
             string? normalizedRequestedTargetFramework = NormalizeTargetFrameworkOrNull(targetFramework);
-            List<ILockFileTarget> selectedTargets = GetSelectedTargets(assetsFile, normalizedRequestedTargetFramework, targetFramework);
+            ILockFileTarget[] selectedTargets = GetSelectedTargets(assetsFile, normalizedRequestedTargetFramework, targetFramework);
 
             HashSet<ILockFileLibrary> referencedLibraries = [];
             PublishExclusionContext publishExclusionContext = new(normalizedRequestedTargetFramework);
@@ -110,19 +110,29 @@ namespace NuGetUtility.ReferencedPackagesReader
             return true;
         }
 
-        private List<ILockFileTarget> GetSelectedTargets(ILockFile assetsFile,
+        private ILockFileTarget[] GetSelectedTargets(ILockFile assetsFile,
             string? normalizedRequestedTargetFramework,
             string? targetFramework)
         {
+            ILockFileTarget[] targets = assetsFile.Targets.ToArray();
             if (normalizedRequestedTargetFramework is null)
             {
-                return assetsFile.Targets.ToList();
+                return targets;
             }
 
-            List<ILockFileTarget> selectedTargets = assetsFile.Targets
+            string? requestedAlias = targetFramework?.Trim();
+            ILockFileTarget[] matchingAliases = targets
+                .Where(t => string.Equals(requestedAlias, t.TargetAlias, StringComparison.OrdinalIgnoreCase))
+                .ToArray();
+            if (matchingAliases.Length > 0)
+            {
+                return matchingAliases;
+            }
+
+            ILockFileTarget[] selectedTargets = targets
                 .Where(t => nuGetFrameworkUtility.IsEquivalent(normalizedRequestedTargetFramework, t.TargetFramework))
-                .ToList();
-            if (!selectedTargets.Any())
+                .ToArray();
+            if (selectedTargets.Length == 0)
             {
                 throw new ReferencedPackageReaderException($"Target framework {targetFramework} not found.");
             }
@@ -136,6 +146,12 @@ namespace NuGetUtility.ReferencedPackagesReader
                                                              bool includeTransitive,
                                                              PublishExclusionContext context)
         {
+            string sdkTargetFramework = target.TargetAlias is { Length: > 0 } alias ? alias : nuGetFrameworkUtility.Normalize(target.TargetFramework);
+            if (project.TryGetSdkPublishExclusions(sdkTargetFramework, target.RuntimeIdentifier, out HashSet<string>? sdkExcludedRoots))
+            {
+                return target.GetSdkPublishExcludedPackages(sdkExcludedRoots);
+            }
+
             string targetFrameworkForPublishMetadata = context.NormalizedRequestedTargetFramework ?? nuGetFrameworkUtility.Normalize(target.TargetFramework);
             string targetFrameworkCacheKey = targetFrameworkForPublishMetadata ?? string.Empty;
 
@@ -207,8 +223,18 @@ namespace NuGetUtility.ReferencedPackagesReader
         {
             try
             {
-                return assetsFile.PackageSpec.TargetFrameworks.First(
-                    t => t.FrameworkName.Equals(target.TargetFramework));
+                IEnumerable<ITargetFrameworkInformation> frameworks = assetsFile.PackageSpec.TargetFrameworks;
+                if (target.TargetAlias is { Length: > 0 } alias)
+                {
+                    ITargetFrameworkInformation? exactMatch = frameworks.FirstOrDefault(
+                        t => string.Equals(t.TargetAlias, alias, StringComparison.OrdinalIgnoreCase));
+                    if (exactMatch is not null)
+                    {
+                        return exactMatch;
+                    }
+                }
+
+                return frameworks.First(t => t.FrameworkName.Equals(target.TargetFramework));
             }
             catch (Exception e)
             {

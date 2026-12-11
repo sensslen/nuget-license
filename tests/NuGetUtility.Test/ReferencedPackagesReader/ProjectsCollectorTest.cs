@@ -124,7 +124,7 @@ namespace NuGetUtility.Test.ReferencedPackagesReader
         public async Task GetProjectsFromSolution_Should_ReturnProjectsInActualSolutionFileRelativePath()
         {
             var solutionPersistance = new SolutionPersistenceWrapper();
-            string solutionFolder = Path.GetFullPath("../../../../targets");
+            string solutionFolder = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../targets"));
             string solutionFileName = "Projects.sln";
             IEnumerable<string> result = await solutionPersistance.GetProjectsFromSolutionAsync(_fileSystem.Path.Combine(solutionFolder, solutionFileName));
 
@@ -137,7 +137,7 @@ namespace NuGetUtility.Test.ReferencedPackagesReader
         public async Task GetProjectsFromXmlSolution_Should_ReturnProjectsInActualSolutionFileRelativePath()
         {
             var solutionPersistance = new SolutionPersistenceWrapper();
-            string solutionFolder = Path.GetFullPath("../../../../targets/slnx");
+            string solutionFolder = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../targets/slnx"));
             string solutionFileName = "slnx.slnx";
             IEnumerable<string> result = await solutionPersistance.GetProjectsFromSolutionAsync(_fileSystem.Path.Combine(solutionFolder, solutionFileName));
 

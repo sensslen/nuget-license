@@ -16,5 +16,6 @@ namespace NuGetUtility.Wrapper.MsBuildWrapper
         IEnumerable<PackageReferenceMetadata> GetPackageReferences();
 
         IEnumerable<PackageReferenceMetadata> GetPackageReferencesForTarget(string targetFramework);
+        bool TryGetSdkPublishExclusions(string targetFramework, string? runtimeIdentifier, [NotNullWhen(true)] out HashSet<string>? packageIds);
     }
 }

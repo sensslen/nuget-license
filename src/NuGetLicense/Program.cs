@@ -62,7 +62,7 @@ namespace NuGetLicense
         [Option("-file-mapping|--licensefile-to-license-mappings", Description = "File in json format that contains a dictionary to map license files to licenses.")]
         public string? LicenseFileMappings { get; set; }
 
-        [Option("--exclude-publish-false", Description = "If set, packages with <Publish>false</Publish> metadata are excluded from analysis.")]
+        [Option("--exclude-publish-false", Description = "Excludes packages using the SDK's publish exclusion rules, including PrivateAssets=all unless Publish is explicitly set.")]
         public bool ExcludePublishFalse { get; set; }
 
         public async Task<int> OnExecuteAsync(CommandLineApplication app, CancellationToken cancellationToken)

@@ -9,7 +9,7 @@ namespace NuGetUtility.Wrapper.NuGetWrapper.ProjectModel
     internal class WrappedLockFile(LockFile file) : ILockFile
     {
         public IPackageSpec PackageSpec => new WrappedPackageSpec(file.PackageSpec);
-        public IEnumerable<ILockFileTarget> Targets => file.Targets.Select(t => new WrappedLockFileTarget(t));
+        public IEnumerable<ILockFileTarget> Targets => file.Targets.Select(t => new WrappedLockFileTarget(file, t));
         public string Path => file.Path;
         public IEnumerable<string> PackageFolders => file.PackageFolders.Select(f => f.Path);
 
