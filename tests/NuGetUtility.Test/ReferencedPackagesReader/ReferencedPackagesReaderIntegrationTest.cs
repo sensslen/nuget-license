@@ -38,9 +38,9 @@ namespace NuGetUtility.Test.ReferencedPackagesReader
         private bool CannotRun() => !_canRun || _uut is null;
 
         [Test]
-        [Arguments("net10.0", false)]
-        [Arguments("net11.0", true)]
-        [Arguments("net11-alias", false)]
+        [Arguments("net8.0", false)]
+        [Arguments("net10.0", true)]
+        [Arguments("net10-alias", false)]
         public async Task GetInstalledPackagesShould_UseSdkPublishExclusionsForRestoredTargets(string framework, bool includesNSubstitute)
         {
             if (_uut is not { } reader)

@@ -1,18 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net10.0;net11.0;net11-alias</TargetFrameworks>
+    <TargetFrameworks>net8.0;net10.0;net10-alias</TargetFrameworks>
     <RuntimeIdentifiers>linux-x64;win-x64</RuntimeIdentifiers>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(TargetFramework)' == 'net11-alias'">
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10-alias'">
     <TargetFrameworkIdentifier>.NETCoreApp</TargetFrameworkIdentifier>
-    <TargetFrameworkVersion>v11.0</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v10.0</TargetFrameworkVersion>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../PackageReferenceProject/PackageReferenceProject.csproj" />
     <PackageReference Include="NSubstitute" Version="6.2.0" />
-    <PackageReference Update="NSubstitute" PrivateAssets="all" Condition="'$(TargetFramework)' != 'net11.0'" />
+    <PackageReference Update="NSubstitute" PrivateAssets="all" Condition="'$(TargetFramework)' != 'net10.0'" />
     <PackageReference Include="System.Diagnostics.EventLog" Version="6.0.0" />
     <PackageReference Include="NSubstitute.Analyzers.CSharp" Version="1.0.17" />
     <PackageReference Update="NSubstitute.Analyzers.CSharp" PrivateAssets="all" Condition="'$(RuntimeIdentifier)' != ''" />
