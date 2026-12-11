@@ -10,6 +10,30 @@ namespace FileLicenseMatcher.Test.SPDX
     public class CompareTemplateOutputHandlerTest
     {
         private const string TEST_FILES_PREFIX = "FileLicenseMatcher.Test.SPDX.TestFiles.";
+        private const string TEMPLATE_SUFFIX = ".template.txt";
+
+        public static IEnumerable<string> GetMatchingLicenseIds()
+        {
+            System.Reflection.Assembly assembly = System.Reflection.Assembly.GetExecutingAssembly();
+            HashSet<string> resourceNames = new(assembly.GetManifestResourceNames(), StringComparer.Ordinal);
+
+            foreach (string name in resourceNames
+                .Where(n => n.StartsWith(TEST_FILES_PREFIX, StringComparison.Ordinal)
+                    && n.EndsWith(TEMPLATE_SUFFIX, StringComparison.Ordinal))
+                .OrderBy(n => n, StringComparer.Ordinal))
+            {
+                string licenseId = name.Substring(
+                    TEST_FILES_PREFIX.Length,
+                    name.Length - TEST_FILES_PREFIX.Length - TEMPLATE_SUFFIX.Length);
+                string licenseTextResource = $"{TEST_FILES_PREFIX}{licenseId}.txt";
+                if (!resourceNames.Contains(licenseTextResource))
+                {
+                    throw new FileNotFoundException($"Embedded license text file not found for template '{name}': {licenseTextResource}");
+                }
+
+                yield return licenseId;
+            }
+        }
 
         private static string ReadTestFile(string fileName)
         {
@@ -175,35 +199,7 @@ namespace FileLicenseMatcher.Test.SPDX
         }
 
         [Test]
-        [Arguments("Adobe-Glyph")]
-        [Arguments("AFL-3.0")]
-        [Arguments("BSD-2-Clause-NetBSD")]
-        [Arguments("Apache-1.0")]
-        [Arguments("BSD-2-Clause")]
-        [Arguments("BSD-4-Clause-UC")]
-        [Arguments("BSD-4-Clause")]
-        [Arguments("Crossword")]
-        [Arguments("D-FSL-1.0")]
-        [Arguments("Condor-1.1")]
-        [Arguments("ISC")]
-        [Arguments("MPL-1.0")]
-        [Arguments("RPSL-1.0")]
-        [Arguments("RSCPL")]
-        [Arguments("AAL")]
-        [Arguments("HPND")]
-        [Arguments("CECILL-2.0")]
-        [Arguments("BSD-1-Clause")]
-        [Arguments("LPPL-1.3a")]
-        [Arguments("LPPL-1.3c")]
-        [Arguments("ODbL-1.0")]
-        [Arguments("Sleepycat")]
-        [Arguments("SSPL-1.0")]
-        [Arguments("BSD-Protection")]
-        [Arguments("BSD-2-Clause-Views")]
-        [Arguments("EUPL-1.2")]
-        [Arguments("GD")]
-        [Arguments("AGPL-3.0-only")]
-        [Arguments("GPL-1.0-only")]
+        [MethodDataSource(nameof(GetMatchingLicenseIds))]
         public async Task Regression_Template_Should_Match_License_Text(string licenseName)
         {
             string compareText = ReadTestFile($"{licenseName}.txt");
