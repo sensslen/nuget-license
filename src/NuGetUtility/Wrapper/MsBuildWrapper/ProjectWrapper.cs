@@ -58,7 +58,7 @@ namespace NuGetUtility.Wrapper.MsBuildWrapper
             {
                 return targetProject.GetItems(PackageReferenceItemType)
                     .Select(item => new PackageReferenceMetadata(item.EvaluatedInclude, CreateMetadata(item)))
-                    .ToList();
+                    .ToArray();
             }
             finally
             {

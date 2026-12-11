@@ -65,10 +65,10 @@ namespace NuGetUtility.ReferencedPackagesReader
                 return false;
             }
 
-            packageFolders = assetsFile.PackageFolders.ToList();
+            packageFolders = assetsFile.PackageFolders.ToArray();
 
             string? normalizedRequestedTargetFramework = NormalizeTargetFrameworkOrNull(targetFramework);
-            List<ILockFileTarget> selectedTargets = GetSelectedTargets(assetsFile, normalizedRequestedTargetFramework, targetFramework);
+            ILockFileTarget[] selectedTargets = GetSelectedTargets(assetsFile, normalizedRequestedTargetFramework, targetFramework);
 
             HashSet<ILockFileLibrary> referencedLibraries = [];
             PublishExclusionContext publishExclusionContext = new(normalizedRequestedTargetFramework);
@@ -110,28 +110,29 @@ namespace NuGetUtility.ReferencedPackagesReader
             return true;
         }
 
-        private List<ILockFileTarget> GetSelectedTargets(ILockFile assetsFile,
+        private ILockFileTarget[] GetSelectedTargets(ILockFile assetsFile,
             string? normalizedRequestedTargetFramework,
             string? targetFramework)
         {
+            ILockFileTarget[] targets = assetsFile.Targets.ToArray();
             if (normalizedRequestedTargetFramework is null)
             {
-                return assetsFile.Targets.ToList();
+                return targets;
             }
 
-            List<ILockFileTarget> targets = assetsFile.Targets.ToList();
-            List<ILockFileTarget> matchingAliases = targets
-                .Where(t => string.Equals(targetFramework?.Trim(), t.TargetAlias, StringComparison.OrdinalIgnoreCase))
-                .ToList();
-            if (matchingAliases.Count > 0)
+            string? requestedAlias = targetFramework?.Trim();
+            ILockFileTarget[] matchingAliases = targets
+                .Where(t => string.Equals(requestedAlias, t.TargetAlias, StringComparison.OrdinalIgnoreCase))
+                .ToArray();
+            if (matchingAliases.Length > 0)
             {
                 return matchingAliases;
             }
 
-            List<ILockFileTarget> selectedTargets = targets
+            ILockFileTarget[] selectedTargets = targets
                 .Where(t => nuGetFrameworkUtility.IsEquivalent(normalizedRequestedTargetFramework, t.TargetFramework))
-                .ToList();
-            if (!selectedTargets.Any())
+                .ToArray();
+            if (selectedTargets.Length == 0)
             {
                 throw new ReferencedPackageReaderException($"Target framework {targetFramework} not found.");
             }
