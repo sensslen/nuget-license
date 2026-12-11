@@ -12,6 +12,7 @@ namespace NuGetUtility.Test.ReferencedPackagesReader
 {
     public class ReferencedPackagesReaderIntegrationTest
     {
+        private readonly IMsBuildAbstraction? _msBuild;
         private readonly ReferencedPackageReader? _uut;
         private readonly bool _canRun;
 
@@ -21,8 +22,9 @@ namespace NuGetUtility.Test.ReferencedPackagesReader
 
             try
             {
+                _msBuild = new MsBuildAbstraction();
                 _uut = new ReferencedPackageReader(
-                    new MsBuildAbstraction(),
+                    _msBuild,
                     new LockFileFactory(),
                     new NuGetFrameworkUtility(),
                     new AssetsPackageDependencyReader(new NuGetFrameworkUtility()),
@@ -36,6 +38,21 @@ namespace NuGetUtility.Test.ReferencedPackagesReader
         }
 
         private bool CannotRun() => !_canRun || _uut is null;
+
+        [Test]
+        public async Task SdkPublishExclusionsShould_CollectWindowsFrameworkReferences()
+        {
+            if (_msBuild is not { } msBuild)
+            {
+                return;
+            }
+
+            string path = Path.GetFullPath("../../../../targets/WindowsPublishExclusions/WindowsPublishExclusions.csproj");
+            IProject project = msBuild.GetProject(path);
+            bool hasSdkExclusions = project.TryGetSdkPublishExclusions("net10.0-windows", null, out HashSet<string>? exclusions);
+
+            await Assert.That(hasSdkExclusions && exclusions?.Contains("Newtonsoft.Json") == true).IsTrue();
+        }
 
         [Test]
         [Arguments("net8.0", false)]

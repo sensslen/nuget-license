@@ -2,6 +2,7 @@
 // The license conditions are provided in the LICENSE file located in the project root
 
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.InteropServices;
 using Microsoft.Build.Evaluation;
 using Microsoft.Build.Execution;
 using Microsoft.Build.Framework;
@@ -87,6 +88,14 @@ namespace NuGetUtility.Wrapper.MsBuildWrapper
             if (!instance.Targets.ContainsKey(ComputePackageReferencePublish))
             {
                 return false;
+            }
+
+            if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows) &&
+                string.Equals(instance.GetPropertyValue("TargetPlatformIdentifier"), "Windows", StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(instance.GetPropertyValue("EnableWindowsTargeting"), "true", StringComparison.OrdinalIgnoreCase))
+            {
+                properties["EnableWindowsTargeting"] = "true";
+                instance = new ProjectInstance(project.FullPath, properties, project.ToolsVersion, projectCollection);
             }
 
             var logger = new BuildErrorLogger();
