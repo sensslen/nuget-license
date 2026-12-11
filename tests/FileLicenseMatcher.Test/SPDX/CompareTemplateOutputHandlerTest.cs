@@ -9,8 +9,8 @@ namespace FileLicenseMatcher.Test.SPDX
 {
     public class CompareTemplateOutputHandlerTest
     {
-        private const string TEST_FILES_PREFIX = "FileLicenseMatcher.Test.SPDX.TestFiles.";
-        private const string TEMPLATE_SUFFIX = ".template.txt";
+        private const string TestFilesPrefix = "FileLicenseMatcher.Test.SPDX.TestFiles.";
+        private const string TemplateSuffix = ".template.txt";
 
         public static IEnumerable<string> GetMatchingLicenseIds()
         {
@@ -18,14 +18,14 @@ namespace FileLicenseMatcher.Test.SPDX
             HashSet<string> resourceNames = new(assembly.GetManifestResourceNames(), StringComparer.Ordinal);
 
             foreach (string name in resourceNames
-                .Where(n => n.StartsWith(TEST_FILES_PREFIX, StringComparison.Ordinal)
-                    && n.EndsWith(TEMPLATE_SUFFIX, StringComparison.Ordinal))
+                .Where(n => n.StartsWith(TestFilesPrefix, StringComparison.Ordinal)
+                    && n.EndsWith(TemplateSuffix, StringComparison.Ordinal))
                 .OrderBy(n => n, StringComparer.Ordinal))
             {
                 string licenseId = name.Substring(
-                    TEST_FILES_PREFIX.Length,
-                    name.Length - TEST_FILES_PREFIX.Length - TEMPLATE_SUFFIX.Length);
-                string licenseTextResource = $"{TEST_FILES_PREFIX}{licenseId}.txt";
+                    TestFilesPrefix.Length,
+                    name.Length - TestFilesPrefix.Length - TemplateSuffix.Length);
+                string licenseTextResource = $"{TestFilesPrefix}{licenseId}.txt";
                 if (!resourceNames.Contains(licenseTextResource))
                 {
                     throw new FileNotFoundException($"Embedded license text file not found for template '{name}': {licenseTextResource}");
@@ -38,10 +38,10 @@ namespace FileLicenseMatcher.Test.SPDX
         private static string ReadTestFile(string fileName)
         {
             System.Reflection.Assembly assembly = System.Reflection.Assembly.GetExecutingAssembly();
-            using Stream? stream = assembly.GetManifestResourceStream(TEST_FILES_PREFIX + fileName);
+            using Stream? stream = assembly.GetManifestResourceStream(TestFilesPrefix + fileName);
             if (stream is null)
             {
-                throw new FileNotFoundException($"Embedded test file not found: {TEST_FILES_PREFIX + fileName}");
+                throw new FileNotFoundException($"Embedded test file not found: {TestFilesPrefix + fileName}");
             }
             using StreamReader reader = new(stream);
             List<string> lines = [];
@@ -191,6 +191,7 @@ namespace FileLicenseMatcher.Test.SPDX
 
             // extra word
             ctoh = new CompareTemplateOutputHandler(compareText);
+            ctoh.text(line1);
             variableRule = new LicenseTemplateRule("Variable Rule", RuleType.VARIABLE, line2, line2PartialMatch, "Example: " + line2);
             ctoh.variableRule(variableRule);
             ctoh.text(line3);
