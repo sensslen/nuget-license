@@ -26,5 +26,6 @@
     <EmbeddedResource Include="SPDX\SPDXLicenses\*" />
     <EmbeddedResource Include="SPDX\NonSpdxTestLicenses\*" />
     <EmbeddedResource Include="SPDX\RealLicenses\*" />
+    <EmbeddedResource Include="SPDX\TestFiles\*" />
   </ItemGroup>
 </Project>
