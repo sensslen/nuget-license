@@ -71,7 +71,7 @@ namespace NuGetLicense.Test
             _optionsParser.GetOverridePackageInformation(null).Returns([]);
             _optionsParser.GetFileDownloader(null).Returns(new NopFileDownloader());
             _optionsParser.GetOutputFormatter(OutputType.Table, false, false).Returns(new LicenseOutput.Table.TableOutputFormatter(false, false));
-            _optionsParser.GetLicenseMatcher(null).Returns(new FileLicenseMatcher.SPDX.FastLicenseMatcher(Spdx.Licenses.SpdxLicenseStore.Licenses));
+            _optionsParser.GetLicenseMatcher(null).Returns(new FileLicenseMatcher.SPDX.LicenseMatcher());
 
             _solutionPersistence.GetProjectsFromSolutionAsync(Arg.Any<string>()).Returns(Task.FromResult<IEnumerable<string>>([]));
 
@@ -233,7 +233,7 @@ namespace NuGetLicense.Test
             _optionsParser.GetOverridePackageInformation(Arg.Any<string>()).Returns([]);
             _optionsParser.GetFileDownloader(Arg.Any<string>()).Returns(new NopFileDownloader());
             _optionsParser.GetOutputFormatter(Arg.Any<OutputType>(), Arg.Any<bool>(), Arg.Any<bool>()).Returns(new LicenseOutput.Table.TableOutputFormatter(false, false));
-            _optionsParser.GetLicenseMatcher(Arg.Any<string>()).Returns(new FileLicenseMatcher.SPDX.FastLicenseMatcher(Spdx.Licenses.SpdxLicenseStore.Licenses));
+            _optionsParser.GetLicenseMatcher(Arg.Any<string>()).Returns(new FileLicenseMatcher.SPDX.LicenseMatcher());
         }
     }
 }

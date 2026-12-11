@@ -9,14 +9,14 @@ namespace FileLicenseMatcher.Test.SPDX
     {
         public record Case(string Identifier, string Content);
 
-        public class AllSpdxLicensesFastLicenseMatcher : IFileLicenseMatcher
+        public class AllSpdxLicensesLicenseMatcher : IFileLicenseMatcher
         {
-            private readonly FastLicenseMatcher _fastLicenseMatcher = new(Spdx.Licenses.SpdxLicenseStore.Licenses);
-            public string Match(string licenseText) => _fastLicenseMatcher.Match(licenseText);
+            private readonly LicenseMatcher _licenseMatcher = new();
+            public string Match(string licenseText) => _licenseMatcher.Match(licenseText);
         }
 
-        [ClassDataSource<AllSpdxLicensesFastLicenseMatcher>(Shared = SharedType.PerTestSession)]
-        public required AllSpdxLicensesFastLicenseMatcher FastlicenseMatcher { get; init; }
+        [ClassDataSource<AllSpdxLicensesLicenseMatcher>(Shared = SharedType.PerTestSession)]
+        public required AllSpdxLicensesLicenseMatcher SpdxLicenseMatcher { get; init; }
 
         public static class SpdxLicensesTestSource
         {
@@ -79,21 +79,21 @@ namespace FileLicenseMatcher.Test.SPDX
         [MethodDataSource(typeof(SpdxLicensesTestSource), nameof(SpdxLicensesTestSource.GetCases))]
         public async Task Fast_License_Matcher_Should_Pick_Correct_License(Case @case)
         {
-            _ = await Assert.That(FastlicenseMatcher.Match(@case.Content)).Contains(@case.Identifier);
+            _ = await Assert.That(SpdxLicenseMatcher.Match(@case.Content)).Contains(@case.Identifier);
         }
 
         [Test]
         [MethodDataSource(typeof(NonSpdxLicensesTestSource), nameof(NonSpdxLicensesTestSource.GetCases))]
         public async Task Fast_License_Matcher_Should_Not_Pick_A_License(string licenseText)
         {
-            _ = await Assert.That(FastlicenseMatcher.Match(licenseText)).IsEmpty();
+            _ = await Assert.That(SpdxLicenseMatcher.Match(licenseText)).IsEmpty();
         }
 
         [Test]
         [MethodDataSource(typeof(RealWorldLicenses), nameof(RealWorldLicenses.GetCases))]
         public async Task Fast_License_Matcher_Should_Match_Real_World_Licenses(Case @case)
         {
-            _ = await Assert.That(FastlicenseMatcher.Match(@case.Content)).Contains(@case.Identifier);
+            _ = await Assert.That(SpdxLicenseMatcher.Match(@case.Content)).Contains(@case.Identifier);
         }
     }
 }

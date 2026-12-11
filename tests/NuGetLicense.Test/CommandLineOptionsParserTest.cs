@@ -458,7 +458,7 @@ namespace NuGetLicense.Test
                 IFileLicenseMatcher result = _parser.GetLicenseMatcher(null);
 
                 await Assert.That(result).IsNotNull();
-                await Assert.That(result).IsTypeOf<FileLicenseMatcher.SPDX.FastLicenseMatcher>();
+                await Assert.That(result).IsTypeOf<FileLicenseMatcher.SPDX.LicenseMatcher>();
             }
 
             [Test]

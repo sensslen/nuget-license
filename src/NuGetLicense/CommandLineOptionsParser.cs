@@ -92,7 +92,7 @@ namespace NuGetLicense
 
         public IFileLicenseMatcher GetLicenseMatcher(string? licenseFileMappings)
         {
-            var spdxLicenseMatcher = new FileLicenseMatcher.SPDX.FastLicenseMatcher(Spdx.Licenses.SpdxLicenseStore.Licenses);
+            var spdxLicenseMatcher = new FileLicenseMatcher.SPDX.LicenseMatcher();
             if (licenseFileMappings is null)
             {
                 return spdxLicenseMatcher;
