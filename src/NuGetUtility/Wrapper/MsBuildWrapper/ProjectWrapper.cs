@@ -14,7 +14,11 @@ namespace NuGetUtility.Wrapper.MsBuildWrapper
         private const string PackageReferenceItemType = "PackageReference";
         private const string TargetFrameworkProperty = "TargetFramework";
         private const string ComputePackageReferencePublish = "_ComputePackageReferencePublish";
+#if NET9_0_OR_GREATER
+        private static readonly System.Threading.Lock s_publishBuildLock = new();
+#else
         private static readonly object s_publishBuildLock = new();
+#endif
 
         public bool TryGetAssetsPath([NotNullWhen(true)] out string assetsFile)
         {
