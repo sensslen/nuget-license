@@ -9,7 +9,9 @@ namespace NuGetUtility.Wrapper.NuGetWrapper.ProjectModel
     internal class WrappedLockFileTarget(LockFile file, LockFileTarget target) : ILockFileTarget
     {
         public INuGetFramework TargetFramework => new WrappedNuGetFramework(target.TargetFramework);
-        public string? TargetAlias => file.PackageSpec.TargetFrameworks.FirstOrDefault(framework => framework.FrameworkName.Equals(target.TargetFramework))?.TargetAlias;
+        public string? TargetAlias => target.TargetAlias is { Length: > 0 } alias
+            ? alias
+            : file.PackageSpec.TargetFrameworks.FirstOrDefault(framework => framework.FrameworkName.Equals(target.TargetFramework))?.TargetAlias;
         public string? RuntimeIdentifier => target.RuntimeIdentifier;
 
         public IEnumerable<ILockFileTargetLibrary> Libraries => target.Libraries.Select(l => new WrappedLockFileTargetLibrary(l));

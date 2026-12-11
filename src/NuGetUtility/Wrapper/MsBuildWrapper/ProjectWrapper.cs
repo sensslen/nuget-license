@@ -4,6 +4,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.Build.Evaluation;
 using Microsoft.Build.Execution;
+using Microsoft.Build.Framework;
 
 namespace NuGetUtility.Wrapper.MsBuildWrapper
 {
@@ -13,6 +14,7 @@ namespace NuGetUtility.Wrapper.MsBuildWrapper
         private const string PackageReferenceItemType = "PackageReference";
         private const string TargetFrameworkProperty = "TargetFramework";
         private const string ComputePackageReferencePublish = "_ComputePackageReferencePublish";
+        private static readonly object s_publishBuildLock = new();
 
         public bool TryGetAssetsPath([NotNullWhen(true)] out string assetsFile)
         {
@@ -64,14 +66,17 @@ namespace NuGetUtility.Wrapper.MsBuildWrapper
             }
         }
 
-        public bool TryGetSdkPublishExclusions(string targetFramework, string runtimeIdentifier, [NotNullWhen(true)] out HashSet<string>? packageIds)
+        public bool TryGetSdkPublishExclusions(string targetFramework, string? runtimeIdentifier, [NotNullWhen(true)] out HashSet<string>? packageIds)
         {
             packageIds = null;
             var properties = new Dictionary<string, string>(project.GlobalProperties, StringComparer.OrdinalIgnoreCase)
             {
-                [TargetFrameworkProperty] = targetFramework,
-                ["RuntimeIdentifier"] = runtimeIdentifier
+                [TargetFrameworkProperty] = targetFramework
             };
+            if (runtimeIdentifier is { Length: > 0 })
+            {
+                properties["RuntimeIdentifier"] = runtimeIdentifier;
+            }
 
             using var projectCollection = new ProjectCollection();
             var instance = new ProjectInstance(project.FullPath, properties, project.ToolsVersion, projectCollection);
@@ -80,19 +85,44 @@ namespace NuGetUtility.Wrapper.MsBuildWrapper
                 return false;
             }
 
-            using var buildManager = new BuildManager();
-            var parameters = new BuildParameters(projectCollection) { EnableNodeReuse = false };
-            var request = new BuildRequestData(instance, [ComputePackageReferencePublish], null, BuildRequestDataFlags.ProvideProjectStateAfterBuild);
-            BuildResult result = buildManager.Build(parameters, request);
+            var logger = new BuildErrorLogger();
+            var parameters = new BuildParameters(projectCollection) { EnableNodeReuse = false, Loggers = [logger] };
+            string[] targets = instance.Targets.ContainsKey("CollectPackageReferences")
+                ? ["CollectPackageReferences", ComputePackageReferencePublish]
+                : [ComputePackageReferencePublish];
+            var request = new BuildRequestData(instance, targets, null, BuildRequestDataFlags.ProvideProjectStateAfterBuild);
+            BuildResult result;
+            lock (s_publishBuildLock)
+            {
+                result = BuildManager.DefaultBuildManager.Build(parameters, request);
+            }
             if (result.OverallResult != BuildResultCode.Success || result.ProjectStateAfterBuild is null)
             {
-                throw new MsBuildAbstractionException($"Failed to compute SDK publish exclusions for {project.FullPath} ({instance.GetPropertyValue(TargetFrameworkProperty)}, {runtimeIdentifier}).");
+                string message = $"Failed to compute SDK publish exclusions for {project.FullPath} ({targetFramework}, {instance.GetPropertyValue("RuntimeIdentifier")}).";
+                if (result.Exception is { } exception)
+                {
+                    throw new MsBuildAbstractionException(message, exception);
+                }
+
+                throw new MsBuildAbstractionException(string.Join(Environment.NewLine, new[] { message }.Concat(logger.Errors)));
             }
 
             packageIds = new HashSet<string>(
                 result.ProjectStateAfterBuild.GetItems("_ExcludeFromPublishPackageReference").Select(item => item.EvaluatedInclude),
                 StringComparer.OrdinalIgnoreCase);
             return true;
+        }
+
+        private sealed class BuildErrorLogger : ILogger
+        {
+            public List<string> Errors { get; } = [];
+            public LoggerVerbosity Verbosity { get; set; } = LoggerVerbosity.Quiet;
+            public string? Parameters { get; set; }
+
+            public void Initialize(IEventSource eventSource) =>
+                eventSource.ErrorRaised += (_, error) => Errors.Add($"{error.Code} {error.Message}");
+
+            public void Shutdown() { }
         }
 
         public string FullPath => project.FullPath;

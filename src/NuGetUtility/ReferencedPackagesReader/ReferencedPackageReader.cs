@@ -68,7 +68,7 @@ namespace NuGetUtility.ReferencedPackagesReader
             packageFolders = assetsFile.PackageFolders.ToList();
 
             string? normalizedRequestedTargetFramework = NormalizeTargetFrameworkOrNull(targetFramework);
-            List<ILockFileTarget> selectedTargets = GetSelectedTargets(assetsFile, normalizedRequestedTargetFramework, targetFramework, excludePublishFalse);
+            List<ILockFileTarget> selectedTargets = GetSelectedTargets(assetsFile, normalizedRequestedTargetFramework, targetFramework);
 
             HashSet<ILockFileLibrary> referencedLibraries = [];
             PublishExclusionContext publishExclusionContext = new(normalizedRequestedTargetFramework);
@@ -112,17 +112,24 @@ namespace NuGetUtility.ReferencedPackagesReader
 
         private List<ILockFileTarget> GetSelectedTargets(ILockFile assetsFile,
             string? normalizedRequestedTargetFramework,
-            string? targetFramework,
-            bool excludePublishFalse)
+            string? targetFramework)
         {
             if (normalizedRequestedTargetFramework is null)
             {
                 return assetsFile.Targets.ToList();
             }
 
-            List<ILockFileTarget> selectedTargets = assetsFile.Targets
-                .Where(t => (excludePublishFalse && string.Equals(targetFramework, t.TargetAlias, StringComparison.OrdinalIgnoreCase)) ||
-                            nuGetFrameworkUtility.IsEquivalent(normalizedRequestedTargetFramework, t.TargetFramework))
+            List<ILockFileTarget> targets = assetsFile.Targets.ToList();
+            List<ILockFileTarget> matchingAliases = targets
+                .Where(t => string.Equals(targetFramework?.Trim(), t.TargetAlias, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+            if (matchingAliases.Count > 0)
+            {
+                return matchingAliases;
+            }
+
+            List<ILockFileTarget> selectedTargets = targets
+                .Where(t => nuGetFrameworkUtility.IsEquivalent(normalizedRequestedTargetFramework, t.TargetFramework))
                 .ToList();
             if (!selectedTargets.Any())
             {
@@ -138,8 +145,8 @@ namespace NuGetUtility.ReferencedPackagesReader
                                                              bool includeTransitive,
                                                              PublishExclusionContext context)
         {
-            string sdkTargetFramework = target.TargetAlias ?? nuGetFrameworkUtility.Normalize(target.TargetFramework);
-            if (project.TryGetSdkPublishExclusions(sdkTargetFramework, target.RuntimeIdentifier ?? string.Empty, out HashSet<string>? sdkExcludedRoots))
+            string sdkTargetFramework = target.TargetAlias is { Length: > 0 } alias ? alias : nuGetFrameworkUtility.Normalize(target.TargetFramework);
+            if (project.TryGetSdkPublishExclusions(sdkTargetFramework, target.RuntimeIdentifier, out HashSet<string>? sdkExcludedRoots))
             {
                 return target.GetSdkPublishExcludedPackages(sdkExcludedRoots);
             }
@@ -215,8 +222,18 @@ namespace NuGetUtility.ReferencedPackagesReader
         {
             try
             {
-                return assetsFile.PackageSpec.TargetFrameworks.First(
-                    t => t.FrameworkName.Equals(target.TargetFramework));
+                IEnumerable<ITargetFrameworkInformation> frameworks = assetsFile.PackageSpec.TargetFrameworks;
+                if (target.TargetAlias is { Length: > 0 } alias)
+                {
+                    ITargetFrameworkInformation? exactMatch = frameworks.FirstOrDefault(
+                        t => string.Equals(t.TargetAlias, alias, StringComparison.OrdinalIgnoreCase));
+                    if (exactMatch is not null)
+                    {
+                        return exactMatch;
+                    }
+                }
+
+                return frameworks.First(t => t.FrameworkName.Equals(target.TargetFramework));
             }
             catch (Exception e)
             {

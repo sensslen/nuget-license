@@ -9,6 +9,7 @@ namespace NuGetUtility.Wrapper.NuGetWrapper.ProjectModel
     internal class WrappedTargetFrameworkInformation(TargetFrameworkInformation info) : ITargetFrameworkInformation
     {
         public INuGetFramework FrameworkName => new WrappedNuGetFramework(info.FrameworkName);
+        public string? TargetAlias => info.TargetAlias;
 
         public IEnumerable<ILibraryDependency> Dependencies => info.Dependencies.Select(library => new WrappedLibraryDependency(library));
 

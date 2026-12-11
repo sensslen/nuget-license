@@ -40,6 +40,7 @@ namespace NuGetUtility.Test.ReferencedPackagesReader
         [Test]
         [Arguments("net10.0", false)]
         [Arguments("net11.0", true)]
+        [Arguments("net11-alias", false)]
         public async Task GetInstalledPackagesShould_UseSdkPublishExclusionsForRestoredTargets(string framework, bool includesNSubstitute)
         {
             if (_uut is not { } reader)
@@ -55,6 +56,7 @@ namespace NuGetUtility.Test.ReferencedPackagesReader
             await Assert.That(packages.Contains("Castle.Core")).IsEqualTo(includesNSubstitute);
             await Assert.That(packages.Contains("System.Diagnostics.EventLog")).IsTrue();
             await Assert.That(packages.Contains("NSubstitute.Analyzers.CSharp")).IsFalse();
+            await Assert.That(packages.Contains("Microsoft.NET.ILLink.Tasks")).IsFalse();
             await Assert.That(packages.Contains("Newtonsoft.Json")).IsTrue();
             await Assert.That(packages.Contains("Serilog")).IsTrue();
             await Assert.That(packages.Contains("Humanizer.Core")).IsTrue();

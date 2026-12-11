@@ -8,6 +8,7 @@ namespace NuGetUtility.Wrapper.NuGetWrapper.ProjectModel
     public interface ITargetFrameworkInformation
     {
         INuGetFramework FrameworkName { get; }
+        string? TargetAlias { get; }
         IEnumerable<ILibraryDependency> Dependencies { get; }
     }
 }
