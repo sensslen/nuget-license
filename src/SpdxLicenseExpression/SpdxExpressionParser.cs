@@ -1,10 +1,12 @@
+// Licensed to the project contributors.
+// The license conditions are provided in the LICENSE file located in the project root
+
+using System.Text.RegularExpressions;
+
 // SPDX-FileCopyrightText: Copyright (c) 2019 Source Auditor Inc.
 // SPDX-License-Identifier: Apache-2.0
 // Adapted from the SPDX Java Library v2.0.5 SPDX 2 parser to produce syntax nodes without model resolution.
 // https://github.com/spdx/Spdx-Java-Library/blob/5300fdec2df003a86165b96daa56690a0b2afff1/src/main/java/org/spdx/utility/license/LicenseExpressionParser.java#L310
-
-using System.Text.RegularExpressions;
-
 namespace SpdxLicenseExpression;
 
 public static class SpdxExpressionParser
