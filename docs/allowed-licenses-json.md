@@ -46,5 +46,5 @@ The tool automatically detects whether the input is a file path or an inline lis
 
 Each entry should be a string representing a license type. License identifiers can be:
 - SPDX license identifiers (e.g., `MIT`, `Apache-2.0`, `GPL-3.0`)
-- Custom license names
+- Custom identifiers using ASCII letters, digits, hyphens, or periods, such as `Internal-License`
 - SPDX license expressions (e.g., `MIT OR Apache-2.0`, `GPL-2.0-or-later WITH Classpath-exception-2.0`)
