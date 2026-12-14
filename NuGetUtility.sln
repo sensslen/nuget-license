@@ -63,6 +63,10 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SimpleCppProject", "tests\t
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VersionRangesProject", "tests\targets\VersionRangesProject\VersionRangesProject.csproj", "{FCE3A417-4316-7F84-E4CD-52B61EF13BA0}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpdxLicenseExpression", "src\SpdxLicenseExpression\SpdxLicenseExpression.csproj", "{4C4EF1F2-4180-404D-A295-9EBFA3EFD369}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpdxLicenseExpression.Test", "tests\SpdxLicenseExpression.Test\SpdxLicenseExpression.Test.csproj", "{EEDEEDEC-B830-4C55-8FAC-24E5D58DB52D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -196,6 +200,18 @@ Global
 		{FCE3A417-4316-7F84-E4CD-52B61EF13BA0}.Release|Any CPU.Build.0 = Release|Any CPU
 		{FCE3A417-4316-7F84-E4CD-52B61EF13BA0}.TestWindows|Any CPU.ActiveCfg = Debug|Any CPU
 		{FCE3A417-4316-7F84-E4CD-52B61EF13BA0}.TestWindows|Any CPU.Build.0 = Debug|Any CPU
+		{4C4EF1F2-4180-404D-A295-9EBFA3EFD369}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4C4EF1F2-4180-404D-A295-9EBFA3EFD369}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4C4EF1F2-4180-404D-A295-9EBFA3EFD369}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4C4EF1F2-4180-404D-A295-9EBFA3EFD369}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4C4EF1F2-4180-404D-A295-9EBFA3EFD369}.TestWindows|Any CPU.ActiveCfg = TestWindows|Any CPU
+		{4C4EF1F2-4180-404D-A295-9EBFA3EFD369}.TestWindows|Any CPU.Build.0 = TestWindows|Any CPU
+		{EEDEEDEC-B830-4C55-8FAC-24E5D58DB52D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EEDEEDEC-B830-4C55-8FAC-24E5D58DB52D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EEDEEDEC-B830-4C55-8FAC-24E5D58DB52D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EEDEEDEC-B830-4C55-8FAC-24E5D58DB52D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EEDEEDEC-B830-4C55-8FAC-24E5D58DB52D}.TestWindows|Any CPU.ActiveCfg = TestWindows|Any CPU
+		{EEDEEDEC-B830-4C55-8FAC-24E5D58DB52D}.TestWindows|Any CPU.Build.0 = TestWindows|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -224,5 +240,7 @@ Global
 		{21A22820-62B5-C46F-D3F6-3C63D0304C8B} = {B4C66CBD-571F-0685-D8EF-97E576F878C9}
 		{380FBD90-2CF0-4F83-A58E-EB98CE2EAE15} = {B4C66CBD-571F-0685-D8EF-97E576F878C9}
 		{FCE3A417-4316-7F84-E4CD-52B61EF13BA0} = {B4C66CBD-571F-0685-D8EF-97E576F878C9}
+		{4C4EF1F2-4180-404D-A295-9EBFA3EFD369} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{EEDEEDEC-B830-4C55-8FAC-24E5D58DB52D} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal

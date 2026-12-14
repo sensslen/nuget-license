@@ -10,6 +10,7 @@ using NuGetUtility.Wrapper.HttpClientWrapper;
 using NuGetUtility.Wrapper.NuGetWrapper.Packaging;
 using NuGetUtility.Wrapper.NuGetWrapper.Packaging.Core;
 using NuGetUtility.Wrapper.NuGetWrapper.Versioning;
+using SpdxLicenseExpression;
 
 namespace NuGetLicense.LicenseValidator
 {
@@ -141,7 +142,7 @@ namespace NuGetLicense.LicenseValidator
                                                           ConcurrentDictionary<LicenseNameAndVersion, LicenseValidationResult> result,
                                                           CancellationToken token)
         {
-            if (SpdxLicenseExpression.IsAllowed(licenseId, IsLicenseValid))
+            if (IsValidLicenseExpression(SpdxExpressionParser.Parse(licenseId)))
             {
                 await DownloadLicenseAsync(GetLicenseUrl(licenseId), info.Identity, context, token);
                 AddOrUpdateLicense(result, info, origin, licenseId);
@@ -177,7 +178,7 @@ namespace NuGetLicense.LicenseValidator
                 return;
             }
 
-            if (SpdxLicenseExpression.IsAllowed(matchedLicense, IsLicenseValid))
+            if (IsValidLicenseExpression(SpdxExpressionParser.Parse(matchedLicense)))
             {
                 AddOrUpdateLicense(result, info, LicenseInformationOrigin.File, matchedLicense);
             }
@@ -188,6 +189,15 @@ namespace NuGetLicense.LicenseValidator
                     matchedLicense);
             }
         }
+
+        private bool IsValidLicenseExpression(SpdxExpression? expression) => expression switch
+        {
+            SpdxExpression.And and => IsValidLicenseExpression(and.Left) && IsValidLicenseExpression(and.Right),
+            SpdxExpression.Or or => IsValidLicenseExpression(or.Left) || IsValidLicenseExpression(or.Right),
+            SpdxExpression.Term { Exception: { } exception } term => IsLicenseValid($"{term.License} WITH {exception}"),
+            SpdxExpression.Term term => IsLicenseValid(term.License),
+            _ => false,
+        };
 
         private async Task ValidateLicenseByUrl(IPackageMetadata info,
                                                 Uri licenseUrl,
@@ -202,7 +212,7 @@ namespace NuGetLicense.LicenseValidator
 
             if (licenseMapping.TryGetValue(licenseUrl, out string? licenseId))
             {
-                if (SpdxLicenseExpression.IsAllowed(licenseId, IsLicenseValid))
+                if (IsValidLicenseExpression(SpdxExpressionParser.Parse(licenseId)))
                 {
                     AddOrUpdateLicense(result,
                                        info,

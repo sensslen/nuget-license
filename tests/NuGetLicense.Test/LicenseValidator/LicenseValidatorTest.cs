@@ -66,14 +66,14 @@ namespace NuGetLicense.Test.LicenseValidator
             [Arguments(FullExpression, BaseLicense, false)]
             [Arguments("MIT WITH Newly-Defined-Terms", "MIT WITH Newly-Defined-Terms", true)]
             [Arguments("MIT WITH Newly-Defined-Terms OR Newly-Defined-Terms", "Newly-Defined-Terms", true)]
-            [Arguments("GPL-2.0+ WITH DocumentRef-Policy:AdditionRef-Local", "GPL-2.0+ WITH DocumentRef-Policy:AdditionRef-Local", true)]
-            [Arguments("(LicenseRef-Local WITH AdditionRef-Extra OR MIT) AND Apache-2.0", "MIT", false)]
-            [Arguments("MIT OR LicenseRef-Local WITH AdditionRef-Extra AND Apache-2.0", "MIT", true)]
-            [Arguments("LicenseRef-Local WITH AdditionRef-Extra OR (MIT AND Apache-2.0)", "LicenseRef-Local WITH AdditionRef-Extra", true)]
-            [Arguments("(DocumentRef-Policy:LicenseRef-Local WITH AdditionRef-Extra)", "DocumentRef-Policy:LicenseRef-Local WITH AdditionRef-Extra", true)]
+            [Arguments("GPL-2.0+ WITH Local-Terms", "GPL-2.0+ WITH Local-Terms", true)]
+            [Arguments("(Local-License WITH Extra-Terms OR MIT) AND Apache-2.0", "MIT", false)]
+            [Arguments("MIT OR Local-License WITH Extra-Terms AND Apache-2.0", "MIT", true)]
+            [Arguments("Local-License WITH Extra-Terms OR (MIT AND Apache-2.0)", "Local-License WITH Extra-Terms", true)]
+            [Arguments("(Local-License WITH Extra-Terms)", "Local-License WITH Extra-Terms", true)]
             [Arguments("MIT OR GPL-2.0-only WITH", "MIT", false)]
-            [Arguments("(MIT OR Apache-2.0) WITH AdditionRef-Extra", "MIT", false)]
-            [Arguments("LicenseRef-Local+ WITH AdditionRef-Extra", "LicenseRef-Local+ WITH AdditionRef-Extra", false)]
+            [Arguments("(MIT OR Apache-2.0) WITH Extra-Terms", "MIT", false)]
+            [Arguments("LicenseRef-Local+ WITH Extra-Terms", "LicenseRef-Local+ WITH Extra-Terms", false)]
             public async Task ValidatesTheFullExpression(string expression, string allowedLicense, bool expectedAllowed)
             {
                 IPackageMetadata package = Substitute.For<IPackageMetadata>();
