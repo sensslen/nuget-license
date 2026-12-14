@@ -122,7 +122,7 @@ namespace SpdxLicenseExpression
             _ => null
         };
 
-        private static bool IsKeyword(string token) => token is "AND" or "and" or "OR" or "or" or "WITH" or "with" or Unlicensed;
+        private static bool IsKeyword(string token) => token is "AND" or "OR" or "WITH" or Unlicensed;
 
         private static void Apply(Operator op, Stack<SpdxExpression> operands)
         {

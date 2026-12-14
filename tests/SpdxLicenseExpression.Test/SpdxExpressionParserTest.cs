@@ -11,6 +11,8 @@ namespace SpdxLicenseExpression.Test
             [Arguments("MIT", "MIT", null)]
             [Arguments("User-Defined-1.0", "User-Defined-1.0", null)]
             [Arguments(" UNLICENSED ", "UNLICENSED", null)]
+            [Arguments("or", "or", null)]
+            [Arguments("Or", "Or", null)]
             [Arguments("GPL-2.0+", "GPL-2.0+", null)]
             [Arguments("(MIT)", "MIT", null)]
             [Arguments("((MIT))", "MIT", null)]
@@ -55,6 +57,16 @@ namespace SpdxLicenseExpression.Test
                     new SpdxExpression.Term("New-Terms", null));
 
                 await Assert.That(SpdxExpressionParser.Parse("MIT WITH New-Terms OR New-Terms")).IsEqualTo(expected);
+            }
+
+            [Test]
+            public async Task OnlyUppercaseUnlicensedIsReserved()
+            {
+                var expected = new SpdxExpression.Or(
+                    new SpdxExpression.Term("unlicensed", null),
+                    new SpdxExpression.Term("MIT", null));
+
+                await Assert.That(SpdxExpressionParser.Parse("unlicensed OR MIT")).IsEqualTo(expected);
             }
         }
 
