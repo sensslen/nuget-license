@@ -9,16 +9,32 @@ using System.Text.RegularExpressions;
 // https://github.com/spdx/Spdx-Java-Library/blob/5300fdec2df003a86165b96daa56690a0b2afff1/src/main/java/org/spdx/utility/license/LicenseExpressionParser.java#L310
 namespace SpdxLicenseExpression
 {
-    public static class SpdxExpressionParser
+    public static partial class SpdxExpressionParser
     {
         private const string Id = @"(?!(?i:LicenseRef-|AdditionRef-|DocumentRef-))[A-Za-z0-9.-]+";
         private const string Unlicensed = "UNLICENSED";
-        private const RegexOptions MatchOptions = RegexOptions.Compiled | RegexOptions.CultureInvariant;
+        private const string TokenPattern = @"[^\s()]+|[()]";
+        private const string LicensePattern = @"\A" + Id + @"\+?\z";
+        private const string ExceptionPattern = @"\A" + Id + @"\z";
+        private const RegexOptions MatchOptions = RegexOptions.CultureInvariant;
+        private const int MatchTimeoutMilliseconds = 1000;
 
-        private static readonly TimeSpan s_matchTimeout = TimeSpan.FromSeconds(1);
-        private static readonly Regex s_tokens = new(@"[^\s()]+|[()]", MatchOptions, s_matchTimeout);
-        private static readonly Regex s_license = new(@"\A" + Id + @"\+?\z", MatchOptions, s_matchTimeout);
-        private static readonly Regex s_exception = new(@"\A" + Id + @"\z", MatchOptions, s_matchTimeout);
+#if NETFRAMEWORK
+        private const RegexOptions FrameworkMatchOptions = MatchOptions | RegexOptions.Compiled;
+        private static readonly TimeSpan s_matchTimeout = TimeSpan.FromMilliseconds(MatchTimeoutMilliseconds);
+        private static Regex Tokens { get; } = new(TokenPattern, FrameworkMatchOptions, s_matchTimeout);
+        private static Regex License { get; } = new(LicensePattern, FrameworkMatchOptions, s_matchTimeout);
+        private static Regex Exception { get; } = new(ExceptionPattern, FrameworkMatchOptions, s_matchTimeout);
+#else
+        [GeneratedRegex(TokenPattern, MatchOptions, MatchTimeoutMilliseconds)]
+        private static partial Regex Tokens { get; }
+
+        [GeneratedRegex(LicensePattern, MatchOptions, MatchTimeoutMilliseconds)]
+        private static partial Regex License { get; }
+
+        [GeneratedRegex(ExceptionPattern, MatchOptions, MatchTimeoutMilliseconds)]
+        private static partial Regex Exception { get; }
+#endif
 
         private enum Operator
         {
@@ -55,7 +71,7 @@ namespace SpdxLicenseExpression
             var operands = new Stack<SpdxExpression>();
             var operators = new Stack<Operator>();
             bool expectsOperand = true;
-            for (Match token = s_tokens.Match(expression); token.Success; token = token.NextMatch())
+            for (Match token = Tokens.Match(expression); token.Success; token = token.NextMatch())
             {
                 if (expectsOperand)
                 {
@@ -66,7 +82,7 @@ namespace SpdxLicenseExpression
                     }
 
                     string license = token.Value;
-                    if (IsKeyword(license.TrimEnd('+')) || !s_license.IsMatch(license))
+                    if (IsKeyword(license.TrimEnd('+')) || !License.IsMatch(license))
                     {
                         return null;
                     }
@@ -77,7 +93,7 @@ namespace SpdxLicenseExpression
                     {
                         token = next.NextMatch();
                         exception = token.Value;
-                        if (IsKeyword(exception) || !s_exception.IsMatch(exception))
+                        if (IsKeyword(exception) || !Exception.IsMatch(exception))
                         {
                             return null;
                         }
