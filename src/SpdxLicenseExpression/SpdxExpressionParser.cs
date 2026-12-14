@@ -13,10 +13,12 @@ namespace SpdxLicenseExpression
     {
         private const string Id = @"(?!(?i:LicenseRef-|AdditionRef-|DocumentRef-))[A-Za-z0-9.-]+";
         private const string Unlicensed = "UNLICENSED";
+        private const RegexOptions MatchOptions = RegexOptions.Compiled | RegexOptions.CultureInvariant;
 
-        private static readonly Regex s_tokens = new(@"[^\s()]+|[()]");
-        private static readonly Regex s_license = new(@"\A" + Id + @"\+?\z", RegexOptions.CultureInvariant);
-        private static readonly Regex s_exception = new(@"\A" + Id + @"\z", RegexOptions.CultureInvariant);
+        private static readonly TimeSpan s_matchTimeout = TimeSpan.FromSeconds(1);
+        private static readonly Regex s_tokens = new(@"[^\s()]+|[()]", MatchOptions, s_matchTimeout);
+        private static readonly Regex s_license = new(@"\A" + Id + @"\+?\z", MatchOptions, s_matchTimeout);
+        private static readonly Regex s_exception = new(@"\A" + Id + @"\z", MatchOptions, s_matchTimeout);
 
         private enum Operator
         {
@@ -26,7 +28,7 @@ namespace SpdxLicenseExpression
         }
 
         /// <summary>Reads the NuGet manifest grammar without resolving identifiers against a catalog.</summary>
-        /// <returns>The syntax tree, or null if the expression is malformed.</returns>
+        /// <returns>The syntax tree, or null if the expression is malformed or a match times out.</returns>
         public static SpdxExpression? Parse(string? expression)
         {
             if (expression is null)
@@ -38,6 +40,18 @@ namespace SpdxLicenseExpression
                 return new SpdxExpression.Term(Unlicensed, null);
             }
 
+            try
+            {
+                return ParseTokens(expression);
+            }
+            catch (RegexMatchTimeoutException)
+            {
+                return null;
+            }
+        }
+
+        private static SpdxExpression? ParseTokens(string expression)
+        {
             var operands = new Stack<SpdxExpression>();
             var operators = new Stack<Operator>();
             bool expectsOperand = true;
