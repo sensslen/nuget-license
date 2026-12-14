@@ -4,6 +4,7 @@
 using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using FileLicenseMatcher;
+using NuGet.Packaging.Licenses;
 using NuGetUtility.Extensions;
 using NuGetUtility.PackageInformationReader;
 using NuGetUtility.Wrapper.HttpClientWrapper;
@@ -20,6 +21,9 @@ namespace NuGetLicense.LicenseValidator
                                   IFileLicenseMatcher fileLicenseMatcher,
                                   string[] ignoredPackages)
     {
+        private static readonly ImmutableHashSet<string> SpdxExceptionIds =
+            NuGetLicenseData.ExceptionList.Keys.ToImmutableHashSet(StringComparer.OrdinalIgnoreCase);
+
         public async Task<IEnumerable<LicenseValidationResult>> Validate(IAsyncEnumerable<ReferencedPackageWithContext> packages,
                                                                          CancellationToken token)
         {
@@ -291,7 +295,8 @@ namespace NuGetLicense.LicenseValidator
 
         private static string GetFileName(PackageIdentity identity) => $"{identity.Id}__{identity.Version}";
 
-        private static SpdxExpression? ParseSpdxExpression(string expression) => SpdxExpressionParser.Parse(expression, _ => true, _ => true);
+        private static SpdxExpression? ParseSpdxExpression(string expression) =>
+            SpdxExpressionParser.Parse(expression, id => !SpdxExceptionIds.Contains(id), SpdxExceptionIds.Contains);
 
         private sealed record LicenseNameAndVersion(string LicenseName, INuGetVersion Version);
     }

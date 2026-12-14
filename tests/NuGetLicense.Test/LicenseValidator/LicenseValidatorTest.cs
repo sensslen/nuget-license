@@ -56,6 +56,35 @@ namespace NuGetLicense.Test.LicenseValidator
         private readonly IFileLicenseMatcher _licenseMatcher;
         private readonly IFixture _fixture;
 
+        public class WithLicenseException
+        {
+            private const string BaseLicense = "GPL-2.0-only";
+            private const string FullExpression = BaseLicense + " WITH Universal-FOSS-exception-1.0";
+
+            [Test]
+            [Arguments(FullExpression, true)]
+            [Arguments(BaseLicense, false)]
+            public async Task ValidatesTheFullExpression(string allowedLicense, bool expectedAllowed)
+            {
+                IPackageMetadata package = Substitute.For<IPackageMetadata>();
+                package.Identity.Returns(new PackageIdentity("MySql.Data", Substitute.For<INuGetVersion>()));
+                package.LicenseMetadata.Returns(new LicenseMetadata.Expression(FullExpression));
+                var validator = new NuGetLicense.LicenseValidator.LicenseValidator(
+                    ImmutableDictionary<Uri, string>.Empty,
+                    [allowedLicense],
+                    Substitute.For<IFileDownloader>(),
+                    Substitute.For<IFileLicenseMatcher>(),
+                    []);
+
+                IEnumerable<LicenseValidationResult> results = await validator.Validate(
+                    CreateInput(package, "Project"), TestContext.Current?.Execution.CancellationToken ?? CancellationToken.None);
+
+                LicenseValidationResult result = results.Single();
+                await Assert.That(result.License).IsEqualTo(FullExpression);
+                await Assert.That(result.ValidationErrors.Count == 0).IsEqualTo(expectedAllowed);
+            }
+        }
+
         [Test]
         public async Task ValidatingEmptyList_Should_ReturnEmptyValidatedLicenses()
         {
