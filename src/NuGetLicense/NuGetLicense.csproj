@@ -24,5 +24,6 @@
   <ItemGroup>
     <ProjectReference Include="..\FileLicenseMatcher\FileLicenseMatcher.csproj" />
     <ProjectReference Include="..\NuGetUtility\NuGetUtility.csproj" />
+    <ProjectReference Include="..\SpdxLicenseExpression\SpdxLicenseExpression.csproj" />
   </ItemGroup>
 </Project>

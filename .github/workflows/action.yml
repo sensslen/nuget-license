@@ -39,6 +39,10 @@ jobs:
       - name: test (NuGetLicense.Test.dll)
         run: dotnet test --project ./tests/NuGetLicense.Test/NuGetLicense.Test.csproj --configuration Release -f ${{ matrix.framework }} --no-restore --no-build
 
+      - name: test (SpdxLicenseExpression.Test.dll)
+        if: matrix.framework == 'net11.0'
+        run: dotnet test --project ./tests/SpdxLicenseExpression.Test/SpdxLicenseExpression.Test.csproj --configuration Release --no-restore --no-build
+
   test_file_license_matching:
     runs-on: ${{ matrix.os }}
     strategy:
@@ -167,7 +171,7 @@ jobs:
         shell: pwsh
         run: |
           $failed = $false
-          "NuGetUtility.Test", "NuGetLicense.Test", "FileLicenseMatcher.Test" | ForEach-Object {
+          "NuGetUtility.Test", "NuGetLicense.Test", "FileLicenseMatcher.Test", "SpdxLicenseExpression.Test" | ForEach-Object {
             dotnet test --project "tests/$_/$_.csproj" --configuration Release -f net11.0 --no-build --coverage --coverage-output-format xml --results-directory "$PWD/coverage" --coverage-output "$_.xml"
             if ($LASTEXITCODE -ne 0) { $failed = $true }
           }

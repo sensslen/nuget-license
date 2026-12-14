@@ -36,7 +36,7 @@ Each object must identify the package and provide the license to use for that pa
 
 - `Id` (required): The NuGet package name.
 - `Version` (required): The specific version to override (as a string, e.g., `"1.2.3"`).
-- `License` (required): The license identifier (e.g., SPDX ID or license name).
+- `License` (required): An expression in [NuGet's manifest syntax](https://learn.microsoft.com/en-us/nuget/reference/nuspec#license). Use ASCII letters, digits, hyphens, or periods in custom identifiers such as `Internal-License`.
 - `Copyright` (optional): Copyright statement.
 - `Authors` (optional): Author(s) of the package (semicolon-separated if multiple).
 - `Title` (optional): Package title.

@@ -12,7 +12,6 @@
     <PackageReference Include="NuGet.Frameworks" ExcludeAssets="runtime" PrivateAssets="all">
       <IncludeAssets>compile; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Tethys.SPDX.ExpressionParser" />
     <PackageReference Include="TestableIO.System.IO.Abstractions" />
   </ItemGroup>
 

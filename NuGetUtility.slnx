@@ -32,6 +32,7 @@
       <BuildType Solution="TestWindows|*" Project="Release" />
     </Project>
     <Project Path="src/NuGetUtility/NuGetUtility.csproj" />
+    <Project Path="src/SpdxLicenseExpression/SpdxLicenseExpression.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/FileLicenseMatcher.Test/FileLicenseMatcher.Test.csproj" />
@@ -39,6 +40,7 @@
     <Project Path="tests/NuGetUtility.Test.Extensions/NuGetUtility.Test.Extensions.csproj" />
     <Project Path="tests/NuGetUtility.Test/NuGetUtility.Test.csproj" />
     <Project Path="tests/NuGetUtility.UrlToLicenseMapping.Test/NuGetUtility.UrlToLicenseMapping.Test.csproj" />
+    <Project Path="tests/SpdxLicenseExpression.Test/SpdxLicenseExpression.Test.csproj" />
   </Folder>
   <Folder Name="/tests/targets/">
     <Project Path="tests/targets/EmptyCppProject/EmptyCppProject.vcxproj" Id="9b107a91-87f9-420c-adf8-732c77dafb93">

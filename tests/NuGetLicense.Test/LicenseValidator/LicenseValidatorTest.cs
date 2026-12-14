@@ -56,6 +56,45 @@ namespace NuGetLicense.Test.LicenseValidator
         private readonly IFileLicenseMatcher _licenseMatcher;
         private readonly IFixture _fixture;
 
+        public class WithLicenseException
+        {
+            private const string BaseLicense = "GPL-2.0-only";
+            private const string FullExpression = BaseLicense + " WITH Universal-FOSS-exception-1.0";
+
+            [Test]
+            [Arguments(FullExpression, FullExpression, true)]
+            [Arguments(FullExpression, BaseLicense, false)]
+            [Arguments("MIT WITH Newly-Defined-Terms", "MIT WITH Newly-Defined-Terms", true)]
+            [Arguments("MIT WITH Newly-Defined-Terms OR Newly-Defined-Terms", "Newly-Defined-Terms", true)]
+            [Arguments("GPL-2.0+ WITH Local-Terms", "GPL-2.0+ WITH Local-Terms", true)]
+            [Arguments("(Local-License WITH Extra-Terms OR MIT) AND Apache-2.0", "MIT", false)]
+            [Arguments("MIT OR Local-License WITH Extra-Terms AND Apache-2.0", "MIT", true)]
+            [Arguments("Local-License WITH Extra-Terms OR (MIT AND Apache-2.0)", "Local-License WITH Extra-Terms", true)]
+            [Arguments("(Local-License WITH Extra-Terms)", "Local-License WITH Extra-Terms", true)]
+            [Arguments("MIT OR GPL-2.0-only WITH", "MIT", false)]
+            [Arguments("(MIT OR Apache-2.0) WITH Extra-Terms", "MIT", false)]
+            [Arguments("LicenseRef-Local+ WITH Extra-Terms", "LicenseRef-Local+ WITH Extra-Terms", false)]
+            public async Task ValidatesTheFullExpression(string expression, string allowedLicense, bool expectedAllowed)
+            {
+                IPackageMetadata package = Substitute.For<IPackageMetadata>();
+                package.Identity.Returns(new PackageIdentity("MySql.Data", Substitute.For<INuGetVersion>()));
+                package.LicenseMetadata.Returns(new LicenseMetadata.Expression(expression));
+                var validator = new NuGetLicense.LicenseValidator.LicenseValidator(
+                    ImmutableDictionary<Uri, string>.Empty,
+                    [allowedLicense],
+                    Substitute.For<IFileDownloader>(),
+                    Substitute.For<IFileLicenseMatcher>(),
+                    []);
+
+                IEnumerable<LicenseValidationResult> results = await validator.Validate(
+                    CreateInput(package, "Project"), TestContext.Current?.Execution.CancellationToken ?? CancellationToken.None);
+
+                LicenseValidationResult result = results.Single();
+                await Assert.That(result.License).IsEqualTo(expression);
+                await Assert.That(result.ValidationErrors.Count == 0).IsEqualTo(expectedAllowed);
+            }
+        }
+
         [Test]
         public async Task ValidatingEmptyList_Should_ReturnEmptyValidatedLicenses()
         {
