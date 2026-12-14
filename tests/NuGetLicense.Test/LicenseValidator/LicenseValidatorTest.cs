@@ -62,13 +62,23 @@ namespace NuGetLicense.Test.LicenseValidator
             private const string FullExpression = BaseLicense + " WITH Universal-FOSS-exception-1.0";
 
             [Test]
-            [Arguments(FullExpression, true)]
-            [Arguments(BaseLicense, false)]
-            public async Task ValidatesTheFullExpression(string allowedLicense, bool expectedAllowed)
+            [Arguments(FullExpression, FullExpression, true)]
+            [Arguments(FullExpression, BaseLicense, false)]
+            [Arguments("MIT WITH Newly-Defined-Terms", "MIT WITH Newly-Defined-Terms", true)]
+            [Arguments("MIT WITH Newly-Defined-Terms OR Newly-Defined-Terms", "Newly-Defined-Terms", true)]
+            [Arguments("GPL-2.0+ WITH DocumentRef-Policy:AdditionRef-Local", "GPL-2.0+ WITH DocumentRef-Policy:AdditionRef-Local", true)]
+            [Arguments("(LicenseRef-Local WITH AdditionRef-Extra OR MIT) AND Apache-2.0", "MIT", false)]
+            [Arguments("MIT OR LicenseRef-Local WITH AdditionRef-Extra AND Apache-2.0", "MIT", true)]
+            [Arguments("LicenseRef-Local WITH AdditionRef-Extra OR (MIT AND Apache-2.0)", "LicenseRef-Local WITH AdditionRef-Extra", true)]
+            [Arguments("(DocumentRef-Policy:LicenseRef-Local WITH AdditionRef-Extra)", "DocumentRef-Policy:LicenseRef-Local WITH AdditionRef-Extra", true)]
+            [Arguments("MIT OR GPL-2.0-only WITH", "MIT", false)]
+            [Arguments("(MIT OR Apache-2.0) WITH AdditionRef-Extra", "MIT", false)]
+            [Arguments("LicenseRef-Local+ WITH AdditionRef-Extra", "LicenseRef-Local+ WITH AdditionRef-Extra", false)]
+            public async Task ValidatesTheFullExpression(string expression, string allowedLicense, bool expectedAllowed)
             {
                 IPackageMetadata package = Substitute.For<IPackageMetadata>();
                 package.Identity.Returns(new PackageIdentity("MySql.Data", Substitute.For<INuGetVersion>()));
-                package.LicenseMetadata.Returns(new LicenseMetadata.Expression(FullExpression));
+                package.LicenseMetadata.Returns(new LicenseMetadata.Expression(expression));
                 var validator = new NuGetLicense.LicenseValidator.LicenseValidator(
                     ImmutableDictionary<Uri, string>.Empty,
                     [allowedLicense],
@@ -80,7 +90,7 @@ namespace NuGetLicense.Test.LicenseValidator
                     CreateInput(package, "Project"), TestContext.Current?.Execution.CancellationToken ?? CancellationToken.None);
 
                 LicenseValidationResult result = results.Single();
-                await Assert.That(result.License).IsEqualTo(FullExpression);
+                await Assert.That(result.License).IsEqualTo(expression);
                 await Assert.That(result.ValidationErrors.Count == 0).IsEqualTo(expectedAllowed);
             }
         }

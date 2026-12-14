@@ -4,14 +4,12 @@
 using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using FileLicenseMatcher;
-using NuGet.Packaging.Licenses;
 using NuGetUtility.Extensions;
 using NuGetUtility.PackageInformationReader;
 using NuGetUtility.Wrapper.HttpClientWrapper;
 using NuGetUtility.Wrapper.NuGetWrapper.Packaging;
 using NuGetUtility.Wrapper.NuGetWrapper.Packaging.Core;
 using NuGetUtility.Wrapper.NuGetWrapper.Versioning;
-using Tethys.SPDX.ExpressionParser;
 
 namespace NuGetLicense.LicenseValidator
 {
@@ -21,9 +19,6 @@ namespace NuGetLicense.LicenseValidator
                                   IFileLicenseMatcher fileLicenseMatcher,
                                   string[] ignoredPackages)
     {
-        private static readonly ImmutableHashSet<string> SpdxExceptionIds =
-            NuGetLicenseData.ExceptionList.Keys.ToImmutableHashSet(StringComparer.OrdinalIgnoreCase);
-
         public async Task<IEnumerable<LicenseValidationResult>> Validate(IAsyncEnumerable<ReferencedPackageWithContext> packages,
                                                                          CancellationToken token)
         {
@@ -146,8 +141,7 @@ namespace NuGetLicense.LicenseValidator
                                                           ConcurrentDictionary<LicenseNameAndVersion, LicenseValidationResult> result,
                                                           CancellationToken token)
         {
-            SpdxExpression? licenseExpression = ParseSpdxExpression(licenseId);
-            if (IsValidLicenseExpression(licenseExpression))
+            if (SpdxLicenseExpression.IsAllowed(licenseId, IsLicenseValid))
             {
                 await DownloadLicenseAsync(GetLicenseUrl(licenseId), info.Identity, context, token);
                 AddOrUpdateLicense(result, info, origin, licenseId);
@@ -183,8 +177,7 @@ namespace NuGetLicense.LicenseValidator
                 return;
             }
 
-            SpdxExpression? licenseExpression = ParseSpdxExpression(matchedLicense);
-            if (IsValidLicenseExpression(licenseExpression))
+            if (SpdxLicenseExpression.IsAllowed(matchedLicense, IsLicenseValid))
             {
                 AddOrUpdateLicense(result, info, LicenseInformationOrigin.File, matchedLicense);
             }
@@ -195,14 +188,6 @@ namespace NuGetLicense.LicenseValidator
                     matchedLicense);
             }
         }
-
-        private bool IsValidLicenseExpression(SpdxExpression? expression) => expression switch
-        {
-            SpdxAndExpression and => IsValidLicenseExpression(and.Left) && IsValidLicenseExpression(and.Right),
-            SpdxOrExpression or => IsValidLicenseExpression(or.Left) || IsValidLicenseExpression(or.Right),
-            SpdxWithExpression or SpdxLicenseExpression or SpdxLicenseReference => IsLicenseValid(expression.ToString()),
-            _ => false,
-        };
 
         private async Task ValidateLicenseByUrl(IPackageMetadata info,
                                                 Uri licenseUrl,
@@ -217,9 +202,7 @@ namespace NuGetLicense.LicenseValidator
 
             if (licenseMapping.TryGetValue(licenseUrl, out string? licenseId))
             {
-                SpdxExpression? licenseExpression = ParseSpdxExpression(licenseId);
-
-                if (IsValidLicenseExpression(licenseExpression))
+                if (SpdxLicenseExpression.IsAllowed(licenseId, IsLicenseValid))
                 {
                     AddOrUpdateLicense(result,
                                        info,
@@ -294,9 +277,6 @@ namespace NuGetLicense.LicenseValidator
         private static Uri GetLicenseUrl(string spdxIdentifier) => new($"https://licenses.nuget.org/({spdxIdentifier})");
 
         private static string GetFileName(PackageIdentity identity) => $"{identity.Id}__{identity.Version}";
-
-        private static SpdxExpression? ParseSpdxExpression(string expression) =>
-            SpdxExpressionParser.Parse(expression, id => !SpdxExceptionIds.Contains(id), SpdxExceptionIds.Contains);
 
         private sealed record LicenseNameAndVersion(string LicenseName, INuGetVersion Version);
     }
