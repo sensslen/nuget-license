@@ -74,43 +74,39 @@ namespace NuGetUtility.Test.ReferencedPackagesReader
                 targetFramework.ToString().Returns(_fixture.Create<string>());
             }
 
-            using (IEnumerator<INuGetFramework> targetFrameworksIterator = _targetFrameworks.GetEnumerator())
+            int lockFileTargetIndex = 0;
+            foreach (ILockFileTarget lockFileTarget in _lockFileTargets)
             {
-                foreach (ILockFileTarget lockFileTarget in _lockFileTargets)
-                {
-                    targetFrameworksIterator.MoveNext();
-                    lockFileTarget.TargetFramework.Returns(targetFrameworksIterator.Current);
+                INuGetFramework targetFramework = _targetFrameworks[lockFileTargetIndex++];
+                lockFileTarget.TargetFramework.Returns(targetFramework);
 
-                    ILockFileTargetLibrary[] referencedLibraries = _lockFileLibraries.Shuffle(rnd)
-                        .Take(5)
-                        .ToArray();
-                    _referencedPackagesForFramework[targetFrameworksIterator.Current] = referencedLibraries.Select(l => new PackageIdentity(l.Name, l.Version)).ToArray();
-                    lockFileTarget.Libraries.Returns(referencedLibraries);
-                }
+                ILockFileTargetLibrary[] referencedLibraries = _lockFileLibraries.Shuffle(rnd)
+                    .Take(5)
+                    .ToArray();
+                _referencedPackagesForFramework[targetFramework] = referencedLibraries.Select(l => new PackageIdentity(l.Name, l.Version)).ToArray();
+                lockFileTarget.Libraries.Returns(referencedLibraries);
             }
 
-            using (IEnumerator<INuGetFramework> targetFrameworksIterator = _targetFrameworks.GetEnumerator())
+            int packageSpecTargetFrameworkIndex = 0;
+            foreach (ITargetFrameworkInformation packageSpecTargetFramework in _packageSpecTargetFrameworks)
             {
-                foreach (ITargetFrameworkInformation packageSpecTargetFramework in _packageSpecTargetFrameworks)
+                INuGetFramework targetFramework = _targetFrameworks[packageSpecTargetFrameworkIndex++];
+                packageSpecTargetFramework.FrameworkName
+                    .Returns(targetFramework);
+
+                PackageIdentity[] directDependencies = _referencedPackagesForFramework[targetFramework].Shuffle(rnd)
+                    .Take(2).ToArray();
+
+                _directlyReferencedPackagesForFramework[targetFramework] = directDependencies;
+
+                var dependencies = directDependencies.Select(l =>
                 {
-                    targetFrameworksIterator.MoveNext();
-                    packageSpecTargetFramework.FrameworkName
-                        .Returns(targetFrameworksIterator.Current);
+                    ILibraryDependency sub = Substitute.For<ILibraryDependency>();
+                    sub.Name.Returns(l.Id);
+                    return sub;
+                }).ToArray();
 
-                    PackageIdentity[] directDependencies = _referencedPackagesForFramework[targetFrameworksIterator.Current].Shuffle(rnd)
-                        .Take(2).ToArray();
-
-                    _directlyReferencedPackagesForFramework[targetFrameworksIterator.Current] = directDependencies;
-
-                    var dependencies = directDependencies.Select(l =>
-                    {
-                        ILibraryDependency sub = Substitute.For<ILibraryDependency>();
-                        sub.Name.Returns(l.Id);
-                        return sub;
-                    }).ToArray();
-
-                    packageSpecTargetFramework.Dependencies.Returns(dependencies);
-                }
+                packageSpecTargetFramework.Dependencies.Returns(dependencies);
             }
 
             _uut = new ReferencedPackageReader(
@@ -135,10 +131,10 @@ namespace NuGetUtility.Test.ReferencedPackagesReader
         private readonly IEnumerable<ILockFileTarget> _lockFileTargets;
         private readonly IEnumerable<ILockFileTargetLibrary> _lockFileLibraries;
         private readonly IEnumerable<ITargetFrameworkInformation> _packageSpecTargetFrameworks;
-        private readonly IEnumerable<INuGetFramework> _targetFrameworks;
+        private readonly INuGetFramework[] _targetFrameworks;
         private readonly IFixture _fixture;
-        private readonly IDictionary<INuGetFramework, PackageIdentity[]> _referencedPackagesForFramework;
-        private readonly IDictionary<INuGetFramework, PackageIdentity[]> _directlyReferencedPackagesForFramework;
+        private readonly Dictionary<INuGetFramework, PackageIdentity[]> _referencedPackagesForFramework;
+        private readonly Dictionary<INuGetFramework, PackageIdentity[]> _directlyReferencedPackagesForFramework;
 
         [Test]
         [Arguments(true)]

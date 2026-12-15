@@ -20,29 +20,65 @@ namespace FileLicenseMatcher.SPDX.JavaCore;
  * @author Gary O'Neall
  *
  */
-public static class LicenseTextHelper
+public static partial class LicenseTextHelper
 {
 
     private const string TOKEN_SPLIT_REGEX = "(^|[^\\s.,?'();:\"/\\[\\]<>]{1,100})((\\s|\\.|,|\\?|'|\"|\\(|\\)|;|:|/|\\[|]|<|>|$){1,100})";
-    public static readonly Regex TOKEN_SPLIT_PATTERN = new(TOKEN_SPLIT_REGEX, RegexOptions.Compiled);
+#if NET
+    [GeneratedRegex(TOKEN_SPLIT_REGEX, RegexOptions.None, RegexTimeout.Milliseconds)]
+    public static partial Regex TokenSplitPattern { get; }
+#else
+    public static Regex TokenSplitPattern { get; } = new(TOKEN_SPLIT_REGEX, RegexOptions.Compiled, RegexTimeout.Duration);
+#endif
     private static readonly ImmutableHashSet<string> PUNCTUATION = [".", ",", "?", "\"", "'", "(", ")", ";", ":", "/", "[", "]", "<", ">"];
     // most of these are comments for common programming languages (C style, Java, Ruby, Python)
     private static readonly ImmutableHashSet<string> SKIPPABLE_TOKENS = ["//", "/*", "*/", "/**", "#", "##", "*", "**", "\"\"\"", "/", "=begin", "=end"];
-    static readonly Regex DASHES_REGEX = new("[\\u2010\\u2011\\u2012\\u2013\\u2014\\u2015\\uFE58\\uFF0D\\-]{1,2}", RegexOptions.Compiled);
-    static readonly Regex SPACE_PATTERN = new("[\\u202F\\u2007\\u2060\\u2009]", RegexOptions.Compiled);
-    static readonly Regex COMMA_PATTERN = new("[\\uFF0C\\uFE10\\uFE50]");
-    static readonly Regex PER_CENT_PATTERN = new("per cent", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-    static readonly Regex COPYRIGHT_HOLDER_PATTERN = new("copyright holder", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-    static readonly Regex COPYRIGHT_HOLDERS_PATTERN = new("copyright holders", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-    static readonly Regex COPYRIGHT_OWNERS_PATTERN = new("copyright owners", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-    static readonly Regex COPYRIGHT_OWNER_PATTERN = new("copyright owner", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-    static readonly Regex PER_CENT_PATTERN_LF = new("per\\s{0,100}\\n{1,10}\\s{0,100}cent", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-    static readonly Regex COPYRIGHT_HOLDERS_PATTERN_LF = new("copyright\\s{0,100}\\n{1,10}\\s{0,100}holders", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-    static readonly Regex COPYRIGHT_HOLDER_PATTERN_LF = new("copyright\\s{0,100}\\n{1,10}\\s{0,100}holder", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-    static readonly Regex COPYRIGHT_OWNERS_PATTERN_LF = new("copyright\\s{0,100}\\n{1,10}\\s{0,100}owners", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-    static readonly Regex COPYRIGHT_OWNER_PATTERN_LF = new("copyright\\s{0,100}\\n{1,10}\\s{0,100}owner", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-    static readonly Regex COPYRIGHT_SYMBOL_PATTERN = new("\\(c\\)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-    public static readonly IImmutableDictionary<string, string> NORMALIZE_TOKENS = ImmutableDictionary.CreateRange(
+#if NET
+    [GeneratedRegex("[\\u2010\\u2011\\u2012\\u2013\\u2014\\u2015\\uFE58\\uFF0D\\-]{1,2}", RegexOptions.None, RegexTimeout.Milliseconds)]
+    private static partial Regex DashesRegex { get; }
+    [GeneratedRegex("[\\u202F\\u2007\\u2060\\u2009]", RegexOptions.None, RegexTimeout.Milliseconds)]
+    private static partial Regex SpacePattern { get; }
+    [GeneratedRegex("[\\uFF0C\\uFE10\\uFE50]", RegexOptions.None, RegexTimeout.Milliseconds)]
+    private static partial Regex CommaPattern { get; }
+    [GeneratedRegex("per cent", RegexOptions.IgnoreCase, RegexTimeout.Milliseconds)]
+    private static partial Regex PerCentPattern { get; }
+    [GeneratedRegex("copyright holder", RegexOptions.IgnoreCase, RegexTimeout.Milliseconds)]
+    private static partial Regex CopyrightHolderPattern { get; }
+    [GeneratedRegex("copyright holders", RegexOptions.IgnoreCase, RegexTimeout.Milliseconds)]
+    private static partial Regex CopyrightHoldersPattern { get; }
+    [GeneratedRegex("copyright owners", RegexOptions.IgnoreCase, RegexTimeout.Milliseconds)]
+    private static partial Regex CopyrightOwnersPattern { get; }
+    [GeneratedRegex("copyright owner", RegexOptions.IgnoreCase, RegexTimeout.Milliseconds)]
+    private static partial Regex CopyrightOwnerPattern { get; }
+    [GeneratedRegex("per\\s{0,100}\\n{1,10}\\s{0,100}cent", RegexOptions.IgnoreCase, RegexTimeout.Milliseconds)]
+    private static partial Regex PerCentPatternLf { get; }
+    [GeneratedRegex("copyright\\s{0,100}\\n{1,10}\\s{0,100}holders", RegexOptions.IgnoreCase, RegexTimeout.Milliseconds)]
+    private static partial Regex CopyrightHoldersPatternLf { get; }
+    [GeneratedRegex("copyright\\s{0,100}\\n{1,10}\\s{0,100}holder", RegexOptions.IgnoreCase, RegexTimeout.Milliseconds)]
+    private static partial Regex CopyrightHolderPatternLf { get; }
+    [GeneratedRegex("copyright\\s{0,100}\\n{1,10}\\s{0,100}owners", RegexOptions.IgnoreCase, RegexTimeout.Milliseconds)]
+    private static partial Regex CopyrightOwnersPatternLf { get; }
+    [GeneratedRegex("copyright\\s{0,100}\\n{1,10}\\s{0,100}owner", RegexOptions.IgnoreCase, RegexTimeout.Milliseconds)]
+    private static partial Regex CopyrightOwnerPatternLf { get; }
+    [GeneratedRegex("\\(c\\)", RegexOptions.IgnoreCase, RegexTimeout.Milliseconds)]
+    private static partial Regex CopyrightSymbolPattern { get; }
+#else
+    private static Regex DashesRegex { get; } = new("[\\u2010\\u2011\\u2012\\u2013\\u2014\\u2015\\uFE58\\uFF0D\\-]{1,2}", RegexOptions.Compiled, RegexTimeout.Duration);
+    private static Regex SpacePattern { get; } = new("[\\u202F\\u2007\\u2060\\u2009]", RegexOptions.Compiled, RegexTimeout.Duration);
+    private static Regex CommaPattern { get; } = new("[\\uFF0C\\uFE10\\uFE50]", RegexOptions.None, RegexTimeout.Duration);
+    private static Regex PerCentPattern { get; } = new("per cent", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Duration);
+    private static Regex CopyrightHolderPattern { get; } = new("copyright holder", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Duration);
+    private static Regex CopyrightHoldersPattern { get; } = new("copyright holders", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Duration);
+    private static Regex CopyrightOwnersPattern { get; } = new("copyright owners", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Duration);
+    private static Regex CopyrightOwnerPattern { get; } = new("copyright owner", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Duration);
+    private static Regex PerCentPatternLf { get; } = new("per\\s{0,100}\\n{1,10}\\s{0,100}cent", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Duration);
+    private static Regex CopyrightHoldersPatternLf { get; } = new("copyright\\s{0,100}\\n{1,10}\\s{0,100}holders", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Duration);
+    private static Regex CopyrightHolderPatternLf { get; } = new("copyright\\s{0,100}\\n{1,10}\\s{0,100}holder", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Duration);
+    private static Regex CopyrightOwnersPatternLf { get; } = new("copyright\\s{0,100}\\n{1,10}\\s{0,100}owners", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Duration);
+    private static Regex CopyrightOwnerPatternLf { get; } = new("copyright\\s{0,100}\\n{1,10}\\s{0,100}owner", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Duration);
+    private static Regex CopyrightSymbolPattern { get; } = new("\\(c\\)", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Duration);
+#endif
+    public static readonly ImmutableDictionary<string, string> NORMALIZE_TOKENS = ImmutableDictionary.CreateRange(
         [
         new KeyValuePair<string,string>("&","and"),
         new KeyValuePair<string,string>("acknowledgment","acknowledgement"),
@@ -102,7 +138,7 @@ public static class LicenseTextHelper
      * @param licenseText text to tokenize
      * @return tokens array of tokens from the licenseText
      */
-    public static IReadOnlyList<string> tokenizeLicenseText(string licenseText, IDictionary<int, LineColumn> tokenToLocation)
+    public static List<string> tokenizeLicenseText(string licenseText, IDictionary<int, LineColumn> tokenToLocation)
     {
         string textToTokenize = normalizeText(replaceMultWord(replaceSpaceComma(licenseText))).ToLower();
         List<string> tokens = [];
@@ -115,7 +151,7 @@ public static class LicenseTextHelper
             while (line != null)
             {
                 line = removeLineSeparators(line);
-                MatchCollection lineMatcher = TOKEN_SPLIT_PATTERN.Matches(line);
+                MatchCollection lineMatcher = TokenSplitPattern.Matches(line);
                 foreach (Match match in lineMatcher)
                 {
                     string token = match.Groups[1].Value.Trim();
@@ -144,7 +180,7 @@ public static class LicenseTextHelper
         catch (IOException)
         {
             // Don't fill in the lines, take a simpler approach
-            MatchCollection m = TOKEN_SPLIT_PATTERN.Matches(textToTokenize);
+            MatchCollection m = TokenSplitPattern.Matches(textToTokenize);
             foreach (GroupCollection groups in m.Cast<Match>().Select(match => match.Groups))
             {
                 string word = groups[1].Value.Trim();
@@ -214,8 +250,8 @@ public static class LicenseTextHelper
         }
         else
         {
-            string s1 = DASHES_REGEX.Replace(tokenA.Trim().ToLower(), "-");
-            string s2 = DASHES_REGEX.Replace(tokenB.Trim().ToLower(), "-");
+            string s1 = DashesRegex.Replace(tokenA.Trim().ToLower(), "-");
+            string s2 = DashesRegex.Replace(tokenB.Trim().ToLower(), "-");
             if (s1.Equals(s2))
             {
                 return true;
@@ -243,7 +279,7 @@ public static class LicenseTextHelper
      */
     public static string replaceSpaceComma(string s)
     {
-        return COMMA_PATTERN.Replace(SPACE_PATTERN.Replace(s, " "), ",");
+        return CommaPattern.Replace(SpacePattern.Replace(s, " "), ",");
     }
 
     /**
@@ -253,17 +289,17 @@ public static class LicenseTextHelper
      */
     public static string replaceMultWord(string s)
     {
-        string tmp = COPYRIGHT_HOLDERS_PATTERN.Replace(s, "copyright-holders");
-        tmp = COPYRIGHT_HOLDERS_PATTERN_LF.Replace(tmp, "copyright-holders\n");
-        tmp = COPYRIGHT_OWNERS_PATTERN.Replace(tmp, "copyright-owners");
-        tmp = COPYRIGHT_OWNERS_PATTERN_LF.Replace(tmp, "copyright-owners\n");
-        tmp = COPYRIGHT_HOLDER_PATTERN.Replace(tmp, "copyright-holder");
-        tmp = COPYRIGHT_HOLDER_PATTERN_LF.Replace(tmp, "copyright-holder\n");
-        tmp = COPYRIGHT_OWNER_PATTERN.Replace(tmp, "copyright-owner");
-        tmp = COPYRIGHT_OWNER_PATTERN_LF.Replace(tmp, "copyright-owner\n");
-        tmp = PER_CENT_PATTERN.Replace(tmp, "percent");
-        tmp = PER_CENT_PATTERN_LF.Replace(tmp, "percent\n");
-        return COPYRIGHT_SYMBOL_PATTERN.Replace(tmp, "-c-");   // replace the parenthesis with a dash so that it results in a single token rather than 3
+        string tmp = CopyrightHoldersPattern.Replace(s, "copyright-holders");
+        tmp = CopyrightHoldersPatternLf.Replace(tmp, "copyright-holders\n");
+        tmp = CopyrightOwnersPattern.Replace(tmp, "copyright-owners");
+        tmp = CopyrightOwnersPatternLf.Replace(tmp, "copyright-owners\n");
+        tmp = CopyrightHolderPattern.Replace(tmp, "copyright-holder");
+        tmp = CopyrightHolderPatternLf.Replace(tmp, "copyright-holder\n");
+        tmp = CopyrightOwnerPattern.Replace(tmp, "copyright-owner");
+        tmp = CopyrightOwnerPatternLf.Replace(tmp, "copyright-owner\n");
+        tmp = PerCentPattern.Replace(tmp, "percent");
+        tmp = PerCentPatternLf.Replace(tmp, "percent\n");
+        return CopyrightSymbolPattern.Replace(tmp, "-c-");   // replace the parenthesis with a dash so that it results in a single token rather than 3
     }
 
     /**
@@ -271,19 +307,28 @@ public static class LicenseTextHelper
      * @param s String to normalize
      * @return String normalized for comparison
      */
-    private static readonly Regex s_singleQuotePattern = new("[‘’‛‚`]", RegexOptions.Compiled);
-    private static readonly Regex s_doubleQuotePattern = new("[“”‟„]", RegexOptions.Compiled);
-    private static readonly Regex s_dashPattern = new("[—–]", RegexOptions.Compiled);
+#if NET
+    [GeneratedRegex("[‘’‛‚`]", RegexOptions.None, RegexTimeout.Milliseconds)]
+    private static partial Regex SingleQuotePattern { get; }
+    [GeneratedRegex("[“”‟„]", RegexOptions.None, RegexTimeout.Milliseconds)]
+    private static partial Regex DoubleQuotePattern { get; }
+    [GeneratedRegex("[—–]", RegexOptions.None, RegexTimeout.Milliseconds)]
+    private static partial Regex DashPattern { get; }
+#else
+    private static Regex SingleQuotePattern { get; } = new("[‘’‛‚`]", RegexOptions.Compiled, RegexTimeout.Duration);
+    private static Regex DoubleQuotePattern { get; } = new("[“”‟„]", RegexOptions.Compiled, RegexTimeout.Duration);
+    private static Regex DashPattern { get; } = new("[—–]", RegexOptions.Compiled, RegexTimeout.Duration);
+#endif
     public static string normalizeText(string s)
     {
         // First normalize single quotes, then normalize two single quotes to a double quote, normalize double quotes 
         // then normalize non-breaking spaces to spaces
-        string tmp = s_singleQuotePattern.Replace(s, "'");   // Take care of single quotes first
+        string tmp = SingleQuotePattern.Replace(s, "'");   // Take care of single quotes first
         tmp = tmp.Replace("http://", "https://");         // Normalize the http protocol scheme
         tmp = tmp.Replace("''", "\"");            // This way, we can change double single quotes to a single double quote
-        tmp = s_doubleQuotePattern.Replace(tmp, "\"");        // Now we can normalize the double quotes
+        tmp = DoubleQuotePattern.Replace(tmp, "\"");        // Now we can normalize the double quotes
         tmp = tmp.Replace('\u00A0', ' ');        // replace non-breaking spaces with spaces since Java does not handle the former well
-        tmp = s_dashPattern.Replace(tmp, "-");           // replace em dash, en dash with simple dash
+        tmp = DashPattern.Replace(tmp, "-");           // replace em dash, en dash with simple dash
         return tmp.Replace('\u2028', '\n');      // replace line separator with newline since Java does not handle the former well
     }
 
@@ -291,9 +336,14 @@ public static class LicenseTextHelper
      * @param s Input string
      * @return s without any line separators (---, ***, ===)
      */
-    private static readonly Regex s_removeLineSeparatorsRegex = new("[-=*]{3,}\\s*$", RegexOptions.Compiled);
+#if NET
+    [GeneratedRegex("[-=*]{3,}\\s*$", RegexOptions.None, RegexTimeout.Milliseconds)]
+    private static partial Regex RemoveLineSeparatorsRegex { get; }
+#else
+    private static Regex RemoveLineSeparatorsRegex { get; } = new("[-=*]{3,}\\s*$", RegexOptions.Compiled, RegexTimeout.Duration);
+#endif
     public static string removeLineSeparators(string s)
     {
-        return s_removeLineSeparatorsRegex.Replace(s, "");  // Remove ----, ***,  and ====
+        return RemoveLineSeparatorsRegex.Replace(s, "");  // Remove ----, ***,  and ====
     }
 }

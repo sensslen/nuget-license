@@ -1,6 +1,7 @@
 ﻿// Licensed to the project contributors.
 // The license conditions are provided in the LICENSE file located in the project root
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -15,9 +16,9 @@ public sealed class ParseInstruction
 
     public LicenseTemplateRule? Rule { get; set; }
     public string? _text { get; }
-    public IReadOnlyList<string>? TokenizedText { get; }
+    public List<string>? TokenizedText { get; }
     private readonly List<ParseInstruction> _subInstructions;
-    public IReadOnlyList<ParseInstruction> SubInstructions => _subInstructions;
+    public List<ParseInstruction> SubInstructions => _subInstructions;
     public ParseInstruction? Parent { get; set; }
 
     public bool Skip { get; set; } = false;   // skip this instruction in matching
@@ -65,7 +66,11 @@ public sealed class ParseInstruction
             string retval = "TEXT: '";
             if (_text.Length > 10)
             {
+#if NET
+                retval = string.Concat(retval, _text.AsSpan(0, 10), "...'");
+#else
                 retval = retval + _text.Substring(0, 10) + "...'";
+#endif
             }
             else
             {
@@ -88,7 +93,7 @@ public sealed class ParseInstruction
     {
         if (instruction.Rule != null &&
             LicenseTemplateRule.RuleType.VARIABLE.Equals(instruction.Rule.Type) &&
-            _subInstructions.Any() &&
+            _subInstructions.Count > 0 &&
             _subInstructions[^1].Rule is { } lastRule &&
             LicenseTemplateRule.RuleType.VARIABLE.Equals(lastRule.Type))
         {
@@ -113,7 +118,7 @@ public sealed class ParseInstruction
      */
     public bool onlyText()
     {
-        if (!_subInstructions.Any())
+        if (_subInstructions.Count == 0)
         {
             return false;
         }
@@ -184,7 +189,7 @@ public sealed class ParseInstruction
                     differences.AddDifference(errorLine, LicenseTextHelper.getTokenAt(matchTokens, errorLocation),
                                     "Normal text of license does not match", _text, null, getLastOptionalDifference());
                 }
-                if (_subInstructions.Any())
+                if (_subInstructions.Count > 0)
                 {
                     throw new LicenseParserException("License template parser error.  Sub expressions are not allows for plain text.");
                 }
@@ -305,7 +310,7 @@ public sealed class ParseInstruction
      * @return List of indexes for the start tokens for the next non-variable text that matches
      * @throws LicenseParserException On license parsing errors
      */
-    private IReadOnlyList<int> findNextNonVarTextStartTokens(ParseInstruction afterChild,
+    private List<int> findNextNonVarTextStartTokens(ParseInstruction afterChild,
             IReadOnlyList<string> matchTokens, int startToken, int endToken, string originalText,
             DifferenceDescription differences, IDictionary<int, LineColumn> tokenToLocation, IReadOnlyList<string> compareTokens)
     {
@@ -461,7 +466,7 @@ public sealed class ParseInstruction
         }
         IDictionary<int, LineColumn> temp = new Dictionary<int, LineColumn>();
         string subText = text.Substring(0, end);
-        IReadOnlyList<string> tokenizedString = LicenseTextHelper.tokenizeLicenseText(subText, temp);
+        List<string> tokenizedString = LicenseTextHelper.tokenizeLicenseText(subText, temp);
         return tokenizedString.Count;
     }
 
@@ -613,7 +618,7 @@ public sealed class ParseInstruction
      *
      * @return The tokens from the next group of optional.
      */
-    public IReadOnlyList<string> getNextOptionalTextTokens()
+    public List<string> getNextOptionalTextTokens()
     {
         if (Parent == null)
         {
@@ -662,7 +667,7 @@ public sealed class ParseInstruction
         {
             return null;
         }
-        IReadOnlyList<ParseInstruction> siblings = Parent.SubInstructions;
+        List<ParseInstruction> siblings = Parent.SubInstructions;
         int mySiblingIndex = -1;
         for (int i = 0; i < siblings.Count; i++)
         {

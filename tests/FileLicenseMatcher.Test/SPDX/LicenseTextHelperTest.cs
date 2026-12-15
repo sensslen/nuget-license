@@ -12,7 +12,7 @@ namespace FileLicenseMatcher.Test.SPDX
         {
             string test = "Now is the.time,for? \"all\" good men.";
             Dictionary<int, LineColumn> tokenToLocation = new();
-            IReadOnlyList<string> result = LicenseTextHelper.tokenizeLicenseText(test, tokenToLocation);
+            List<string> result = LicenseTextHelper.tokenizeLicenseText(test, tokenToLocation);
 
             await Assert.That(result.Count).IsEqualTo(14);
             await Assert.That(result[0]).IsEqualTo("now");
@@ -50,7 +50,7 @@ namespace FileLicenseMatcher.Test.SPDX
         {
             string test = "THIS SOFTWARE IS PROVIDED BY COPYRIGHT HOLDER \"AS IS\" AND";
             Dictionary<int, LineColumn> tokenToLocation = new();
-            IReadOnlyList<string> result = LicenseTextHelper.tokenizeLicenseText(test, tokenToLocation);
+            List<string> result = LicenseTextHelper.tokenizeLicenseText(test, tokenToLocation);
 
             await Assert.That(result.Count).IsEqualTo(11);
             await Assert.That(result[0]).IsEqualTo("this");
@@ -82,7 +82,7 @@ namespace FileLicenseMatcher.Test.SPDX
         {
             string test = "COPYRIGHT \u00A0\u00A0I B M \u00A0\u00A0CORPORATION 2002";
             Dictionary<int, LineColumn> tokenToLocation = new();
-            IReadOnlyList<string> result = LicenseTextHelper.tokenizeLicenseText(test, tokenToLocation);
+            List<string> result = LicenseTextHelper.tokenizeLicenseText(test, tokenToLocation);
 
             await Assert.That(result.Count).IsEqualTo(6);
             await Assert.That(result[0]).IsEqualTo("copyright");

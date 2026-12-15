@@ -11,7 +11,7 @@ namespace NuGetLicense.Output.Table
     {
         public async Task Write(Stream stream, IList<LicenseValidationResult> results)
         {
-            var errorColumnDefinition = new ColumnDefinition("Error", license => license.ValidationErrors.Select(e => e.Error), license => license.ValidationErrors.Any());
+            var errorColumnDefinition = new ColumnDefinition("Error", license => license.ValidationErrors.Select(e => e.Error), license => license.ValidationErrors.Count > 0);
             ColumnDefinition[] columnDefinitions =
             [
                 new("Package", license => license.PackageId, license => true, true),
@@ -23,7 +23,7 @@ namespace NuGetLicense.Output.Table
                 new("Authors", license => license.Authors, license => license.Authors != null),
                 new("Package Project Url",license => license.PackageProjectUrl, license => license.PackageProjectUrl != null),
                 errorColumnDefinition,
-                new("Error Context", license => license.ValidationErrors.Select(e => e.Context), license => license.ValidationErrors.Any()),
+                new("Error Context", license => license.ValidationErrors.Select(e => e.Context), license => license.ValidationErrors.Count > 0),
             ];
 
             foreach (LicenseValidationResult license in results)
@@ -36,7 +36,7 @@ namespace NuGetLicense.Output.Table
 
             if (printErrorsOnly)
             {
-                results = results.Where(r => r.ValidationErrors.Any()).ToList();
+                results = results.Where(r => r.ValidationErrors.Count > 0).ToList();
             }
             else if (skipIgnoredPackages)
             {

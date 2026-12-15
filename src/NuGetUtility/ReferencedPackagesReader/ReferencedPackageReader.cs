@@ -162,7 +162,7 @@ namespace NuGetUtility.ReferencedPackagesReader
             }
 
             HashSet<string> excludedPackages = new(cachedPublishFalsePackages, StringComparer.OrdinalIgnoreCase);
-            if (!includeTransitive || !excludedPackages.Any())
+            if (!includeTransitive || excludedPackages.Count == 0)
             {
                 return excludedPackages;
             }
@@ -262,7 +262,7 @@ namespace NuGetUtility.ReferencedPackagesReader
 
         private static HashSet<string> GetPackagesExcludedFromPublishDependencyPaths(Dictionary<string, HashSet<string>> packageDependencies,
                                                                                      IEnumerable<string> directDependencies,
-                                                                                     ISet<string> publishFalseDirectDependencies)
+                                                                                     HashSet<string> publishFalseDirectDependencies)
         {
             HashSet<string> excludedPackages = new(publishFalseDirectDependencies, StringComparer.OrdinalIgnoreCase);
             HashSet<string> publishableRoots = new(

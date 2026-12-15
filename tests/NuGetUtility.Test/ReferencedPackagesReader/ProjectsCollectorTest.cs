@@ -23,7 +23,7 @@ namespace NuGetUtility.Test.ReferencedPackagesReader
         }
 
         private readonly ISolutionPersistenceWrapper _solutionPersistenceWrapper;
-        private readonly IFileSystem _fileSystem;
+        private readonly MockFileSystem _fileSystem;
         private readonly ProjectsCollector _uut;
         private readonly Fixture _fixture;
 

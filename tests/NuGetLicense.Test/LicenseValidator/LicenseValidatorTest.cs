@@ -54,7 +54,7 @@ namespace NuGetLicense.Test.LicenseValidator
         private readonly string[] _ignoredLicenses;
         private readonly CancellationTokenSource _token;
         private readonly IFileLicenseMatcher _licenseMatcher;
-        private readonly IFixture _fixture;
+        private readonly Fixture _fixture;
 
         public class WithLicenseException
         {

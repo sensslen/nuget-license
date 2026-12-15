@@ -21,10 +21,14 @@ namespace NuGetUtility.Test.Extensions.Helper.Type
             {
                 concreteGenericType = null;
 
+#if NET
+                ArgumentNullException.ThrowIfNull(genericType);
+#else
                 if (genericType == null)
                 {
                     throw new ArgumentNullException(nameof(genericType));
                 }
+#endif
 
                 if (!genericType.IsGenericTypeDefinition)
                 {

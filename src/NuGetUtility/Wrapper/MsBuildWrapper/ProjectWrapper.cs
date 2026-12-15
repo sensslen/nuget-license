@@ -140,7 +140,7 @@ namespace NuGetUtility.Wrapper.MsBuildWrapper
 
         public string FullPath => project.FullPath;
 
-        private static IReadOnlyDictionary<string, string> CreateMetadata(ProjectItem item)
+        private static Dictionary<string, string> CreateMetadata(ProjectItem item)
         {
             Dictionary<string, string> metadata = new(StringComparer.OrdinalIgnoreCase);
             foreach (ProjectMetadata projectMetadata in item.Metadata)

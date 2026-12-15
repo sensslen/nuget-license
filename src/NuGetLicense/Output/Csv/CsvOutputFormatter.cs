@@ -13,7 +13,7 @@ namespace NuGetLicense.Output.Csv
         {
             if (printErrorsOnly)
             {
-                results = results.Where(r => r.ValidationErrors.Any()).ToList();
+                results = results.Where(r => r.ValidationErrors.Count > 0).ToList();
             }
 
             if (skipIgnoredPackages)
