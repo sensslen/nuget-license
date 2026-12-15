@@ -19,7 +19,7 @@ internal static class LicenseCompareHelper
 
     public static IEnumerable<string> GetMatchingLicenses(string licenseText)
     {
-        string cleanedLicenseText = LicenseTextHelper.removeLineSeparators(removeCommentChars(licenseText));
+        string cleanedLicenseText = LicenseTextHelper.removeLineSeparators(CommentPatterns.RemoveCommentChars(licenseText));
         foreach (KeyValuePair<string, string> license in s_cleanedTemplateMap)
         {
             CompareTemplateOutputHandler compareTemplateOutputHandler;
@@ -62,7 +62,7 @@ internal static class LicenseCompareHelper
             }
             if (!string.IsNullOrWhiteSpace(licenseTemplate))
             {
-                builder[license.Key] = removeCommentChars(licenseTemplate);
+                builder[license.Key] = CommentPatterns.RemoveCommentChars(licenseTemplate);
             }
         }
         return builder.ToImmutable();
@@ -84,7 +84,7 @@ internal static class LicenseCompareHelper
         CompareTemplateOutputHandler compareTemplateOutputHandler;
         try
         {
-            compareTemplateOutputHandler = new CompareTemplateOutputHandler(LicenseTextHelper.removeLineSeparators(removeCommentChars(compareText)));
+            compareTemplateOutputHandler = new CompareTemplateOutputHandler(LicenseTextHelper.removeLineSeparators(CommentPatterns.RemoveCommentChars(compareText)));
         }
         catch (IOException e1)
         {
@@ -92,7 +92,7 @@ internal static class LicenseCompareHelper
         }
         try
         {
-            SpdxLicenseTemplateHelper.parseTemplate(removeCommentChars(template), compareTemplateOutputHandler);
+            SpdxLicenseTemplateHelper.parseTemplate(CommentPatterns.RemoveCommentChars(template), compareTemplateOutputHandler);
         }
         catch (LicenseTemplateRuleException e)
         {
@@ -229,49 +229,5 @@ internal static class LicenseCompareHelper
             }
         }
         return true; // Zero or one eligible token found
-    }
-
-    /**
-     * Remove common comment characters from either a template or license text
-     * strings
-     *
-     * @param s string source
-     * @return string without comment characters
-     */
-    public static string removeCommentChars(string s)
-    {
-        if (string.IsNullOrEmpty(s))
-        {
-            return "";
-        }
-        StringBuilder sb = new();
-        using var reader = new StringReader(s);
-        try
-        {
-            string? line = reader.ReadLine();
-            bool firstLine = true;
-            while (line != null)
-            {
-                line = CommentPatterns.EndCommentPattern.Replace(line, "");
-                line = CommentPatterns.StartCommentPattern.Replace(line, "");
-                line = CommentPatterns.BeginOptionalCommentPattern.Replace(line, "<<beginOptional>>");
-
-                if (!firstLine)
-                {
-                    sb.Append('\n');
-                }
-                else
-                {
-                    firstLine = false;
-                }
-                sb.Append(line);
-                line = reader.ReadLine();
-            }
-        }
-        catch (IOException)
-        {
-            return s;
-        }
-        return sb.ToString();
     }
 }

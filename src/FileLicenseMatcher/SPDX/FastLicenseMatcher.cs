@@ -3,9 +3,7 @@
 
 using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.IO;
 using System.Linq;
-using System.Text;
 using System.Text.RegularExpressions;
 using FileLicenseMatcher.SPDX.JavaCore;
 using FileLicenseMatcher.SPDX.JavaLibrary;
@@ -38,7 +36,7 @@ namespace FileLicenseMatcher.SPDX
 
         public IEnumerable<string> FindMatchingLicenses(string licenseText)
         {
-            string cleanedLicenseText = LicenseTextHelper.removeLineSeparators(removeCommentChars(licenseText));
+            string cleanedLicenseText = LicenseTextHelper.removeLineSeparators(CommentPatterns.RemoveCommentChars(licenseText));
             string normalizedText = LicenseTextHelper.normalizeText(LicenseTextHelper.replaceMultWord(LicenseTextHelper.replaceSpaceComma(cleanedLicenseText)));
             var tokenToLocation = new Dictionary<int, LineColumn>();
             List<string> compareTokens = LicenseTextHelper.tokenizeLicenseText(normalizedText, tokenToLocation);
@@ -62,7 +60,7 @@ namespace FileLicenseMatcher.SPDX
 
         private static ParseInstruction ParseTemplate(ILicense license)
         {
-            string licenseTemplate = removeCommentChars(string.IsNullOrWhiteSpace(license.StandardLicenseTemplate) ? license.LicenseText : license.StandardLicenseTemplate);
+            string licenseTemplate = CommentPatterns.RemoveCommentChars(string.IsNullOrWhiteSpace(license.StandardLicenseTemplate) ? license.LicenseText : license.StandardLicenseTemplate);
             IEnumerator<Match> ruleMatches = SpdxLicenseTemplateHelper.RulePattern.Matches(licenseTemplate).Cast<Match>().GetEnumerator();
             var instructionStack = new Stack<ParseInstruction>();
             instructionStack.Push(new ParseInstruction(null, null));
@@ -119,51 +117,6 @@ namespace FileLicenseMatcher.SPDX
                 result.addSubInstruction(new ParseInstruction(null, restOfTemplate));
             }
             return result;
-        }
-
-
-        /**
-         * Remove common comment characters from either a template or license text
-         * strings
-         *
-         * @param s string source
-         * @return string without comment characters
-         */
-        private static string removeCommentChars(string s)
-        {
-            if (string.IsNullOrEmpty(s))
-            {
-                return "";
-            }
-            StringBuilder sb = new();
-            using var reader = new StringReader(s);
-            try
-            {
-                string? line = reader.ReadLine();
-                bool firstLine = true;
-                while (line != null)
-                {
-                    line = CommentPatterns.EndCommentPattern.Replace(line, "");
-                    line = CommentPatterns.StartCommentPattern.Replace(line, "");
-                    line = CommentPatterns.BeginOptionalCommentPattern.Replace(line, "<<beginOptional>>");
-
-                    if (!firstLine)
-                    {
-                        sb.Append('\n');
-                    }
-                    else
-                    {
-                        firstLine = false;
-                    }
-                    sb.Append(line);
-                    line = reader.ReadLine();
-                }
-            }
-            catch (IOException)
-            {
-                return s;
-            }
-            return sb.ToString();
         }
     }
 }
