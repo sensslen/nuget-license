@@ -91,7 +91,7 @@ namespace NuGetUtility.Test.UrlToLicenseMapping
             }
         }
 
-        private async Task<Result<string>> GetLicenseValue(Uri licenseUrl, DisposableWebDriver driver)
+        private static async Task<Result<string>> GetLicenseValue(Uri licenseUrl, DisposableWebDriver driver)
         {
             string bodyText;
             try
@@ -129,7 +129,7 @@ namespace NuGetUtility.Test.UrlToLicenseMapping
 
         private sealed class DisposableWebDriver : IDisposable
         {
-            private readonly IWebDriver _driver;
+            private readonly ChromeDriver _driver;
 
             public DisposableWebDriver()
             {

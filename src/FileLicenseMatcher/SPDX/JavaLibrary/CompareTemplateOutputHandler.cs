@@ -32,7 +32,7 @@ namespace FileLicenseMatcher.SPDX.JavaLibrary;
  */
 public class CompareTemplateOutputHandler : ILicenseTemplateOutputHandler
 {
-    private readonly IReadOnlyList<string> _compareTokens;
+    private readonly List<string> _compareTokens;
     private readonly string _compareText;
     private readonly Dictionary<int, LineColumn> _tokenToLocation = new();
     private readonly ParseInstruction _topLevelInstruction = new(null, null);
@@ -131,7 +131,7 @@ public class CompareTemplateOutputHandler : ILicenseTemplateOutputHandler
                         //This is the special case where there may be optional characters which are
                         //less than a token at the end of a compare
                         //Yes - this is a bit of a hack
-                        IReadOnlyList<string> nextOptionalTextTokens = instruction.getNextOptionalTextTokens();
+                        List<string> nextOptionalTextTokens = instruction.getNextOptionalTextTokens();
                         string compareToken = nextTextToken + (nextOptionalTextTokens.Count > 0 ? nextOptionalTextTokens[0] : 0);
                         if (LicenseTextHelper.tokensEquivalent(compareToken, nextMatchToken))
                         {

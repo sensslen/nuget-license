@@ -2,6 +2,7 @@
 // The license conditions are provided in the LICENSE file located in the project root
 
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text.RegularExpressions;
 
@@ -17,12 +18,19 @@ namespace FileLicenseMatcher.SPDX.JavaCore;
  * 
  * @author Gary O'Neall
  */
-public static class SpdxLicenseTemplateHelper
+public static partial class SpdxLicenseTemplateHelper
 {
     private const string START_RULE = "<<";
     private const string END_RULE = ">>";
-    public static readonly Regex RULE_PATTERN = new(START_RULE + "\\s*(beginOptional|endOptional|var)", RegexOptions.Compiled);
-    public static readonly Regex END_RULE_PATTERN = new(END_RULE, RegexOptions.Compiled);
+#if NET
+    [GeneratedRegex(START_RULE + "\\s*(beginOptional|endOptional|var)")]
+    public static partial Regex RulePattern { get; }
+    [GeneratedRegex(END_RULE)]
+    public static partial Regex EndRulePattern { get; }
+#else
+    public static Regex RulePattern { get; } = new(START_RULE + "\\s*(beginOptional|endOptional|var)", RegexOptions.Compiled);
+    public static Regex EndRulePattern { get; } = new(END_RULE, RegexOptions.Compiled);
+#endif
 
     /**
 	 * Parses the license template calling the templateOutputHandler for any text
@@ -34,9 +42,10 @@ public static class SpdxLicenseTemplateHelper
 	 * @throws LicenseTemplateRuleException if the rule can not be parsed
 	 * @throws LicenseParserException if the license can not be parsed
 	 */
+    [SuppressMessage("Performance", "CA1859:Use concrete types when possible for improved performance", Justification = "The tests pass their own ILicenseTemplateOutputHandler implementation.")]
     public static void parseTemplate(string licenseTemplate, ILicenseTemplateOutputHandler templateOutputHandler)
     {
-        using IEnumerator<Match> ruleMatcher = RULE_PATTERN.Matches(licenseTemplate).Cast<Match>().GetEnumerator();
+        using IEnumerator<Match> ruleMatcher = RulePattern.Matches(licenseTemplate).Cast<Match>().GetEnumerator();
         int end = 0;
         int optionalNestLevel = 0;
         while (ruleMatcher.MoveNext())
@@ -47,7 +56,7 @@ public static class SpdxLicenseTemplateHelper
             {
                 templateOutputHandler.text(upToTheFind);
             }
-            Match endMatch = END_RULE_PATTERN.Match(licenseTemplate, ruleMatcher.Current.Index + ruleMatcher.Current.Length);
+            Match endMatch = EndRulePattern.Match(licenseTemplate, ruleMatcher.Current.Index + ruleMatcher.Current.Length);
             if (!endMatch.Success)
             {
                 throw (new LicenseTemplateRuleException("Missing end of rule '>>' after text '" + upToTheFind + "'"));

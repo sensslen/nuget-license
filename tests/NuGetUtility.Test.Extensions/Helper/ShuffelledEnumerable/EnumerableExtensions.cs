@@ -15,6 +15,10 @@ namespace NuGetUtility.Test.Extensions.Helper.ShuffelledEnumerable
 
         public static IEnumerable<T> Shuffle<T>(this IEnumerable<T> source, Random rng)
         {
+#if NET
+            ArgumentNullException.ThrowIfNull(source);
+            ArgumentNullException.ThrowIfNull(rng);
+#else
             if (source == null)
             {
                 throw new ArgumentNullException(nameof(source));
@@ -24,6 +28,7 @@ namespace NuGetUtility.Test.Extensions.Helper.ShuffelledEnumerable
             {
                 throw new ArgumentNullException(nameof(rng));
             }
+#endif
 
             return source.ShuffleIterator(rng);
         }

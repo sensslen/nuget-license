@@ -17,18 +17,31 @@ namespace FileLicenseMatcher.SPDX
     /// This class implements a faster way to match licenses as compared to the LicenseMatcher class.
     /// The code is not as close to the original java code as the LicenseMatcher class.
     /// </summary>
-    public class FastLicenseMatcher : IFileLicenseMatcher
+    public partial class FastLicenseMatcher : IFileLicenseMatcher
     {
         private const string START_RULE = "<<";
         private const string END_RULE = ">>";
 
         private const string START_COMMENT_CHAR_PATTERN = "(//|/\\*|\\*|#|' |REM |<!--|--|;|\\(\\*|\\{-)|\\.\\\\\"";
 
-        private static readonly Regex RULE_PATTERN = new(START_RULE + "\\s*(beginOptional|endOptional|var)", RegexOptions.Compiled);
-        private static readonly Regex END_RULE_PATTERN = new(END_RULE, RegexOptions.Compiled);
-        private static readonly Regex END_COMMENT_PATTERN = new("(\\*/|-->|-}|\\*\\)|\\s\\*)\\s*$", RegexOptions.Compiled);
-        private static readonly Regex START_COMMENT_PATTERN = new("^\\s*" + START_COMMENT_CHAR_PATTERN, RegexOptions.Compiled);
-        private static readonly Regex BEGIN_OPTIONAL_COMMENT_PATTERN = new("^\\s*<<beginOptional>>\\s*" + START_COMMENT_CHAR_PATTERN, RegexOptions.Compiled);
+#if NET
+        [GeneratedRegex(START_RULE + "\\s*(beginOptional|endOptional|var)")]
+        private static partial Regex RulePattern { get; }
+        [GeneratedRegex(END_RULE)]
+        private static partial Regex EndRulePattern { get; }
+        [GeneratedRegex("(\\*/|-->|-}|\\*\\)|\\s\\*)\\s*$")]
+        private static partial Regex EndCommentPattern { get; }
+        [GeneratedRegex("^\\s*" + START_COMMENT_CHAR_PATTERN)]
+        private static partial Regex StartCommentPattern { get; }
+        [GeneratedRegex("^\\s*<<beginOptional>>\\s*" + START_COMMENT_CHAR_PATTERN)]
+        private static partial Regex BeginOptionalCommentPattern { get; }
+#else
+        private static Regex RulePattern { get; } = new(START_RULE + "\\s*(beginOptional|endOptional|var)", RegexOptions.Compiled);
+        private static Regex EndRulePattern { get; } = new(END_RULE, RegexOptions.Compiled);
+        private static Regex EndCommentPattern { get; } = new("(\\*/|-->|-}|\\*\\)|\\s\\*)\\s*$", RegexOptions.Compiled);
+        private static Regex StartCommentPattern { get; } = new("^\\s*" + START_COMMENT_CHAR_PATTERN, RegexOptions.Compiled);
+        private static Regex BeginOptionalCommentPattern { get; } = new("^\\s*<<beginOptional>>\\s*" + START_COMMENT_CHAR_PATTERN, RegexOptions.Compiled);
+#endif
 
         private readonly IImmutableDictionary<string, ParseInstruction> _templateInstructions;
 
@@ -49,7 +62,7 @@ namespace FileLicenseMatcher.SPDX
             string cleanedLicenseText = LicenseTextHelper.removeLineSeparators(removeCommentChars(licenseText));
             string normalizedText = LicenseTextHelper.normalizeText(LicenseTextHelper.replaceMultWord(LicenseTextHelper.replaceSpaceComma(cleanedLicenseText)));
             var tokenToLocation = new Dictionary<int, LineColumn>();
-            IReadOnlyList<string> compareTokens = LicenseTextHelper.tokenizeLicenseText(normalizedText, tokenToLocation);
+            List<string> compareTokens = LicenseTextHelper.tokenizeLicenseText(normalizedText, tokenToLocation);
 
             foreach (KeyValuePair<string, ParseInstruction> kvp in _templateInstructions)
             {
@@ -71,7 +84,7 @@ namespace FileLicenseMatcher.SPDX
         private static ParseInstruction ParseTemplate(ILicense license)
         {
             string licenseTemplate = removeCommentChars(string.IsNullOrWhiteSpace(license.StandardLicenseTemplate) ? license.LicenseText : license.StandardLicenseTemplate);
-            IEnumerator<Match> ruleMatches = RULE_PATTERN.Matches(licenseTemplate).Cast<Match>().GetEnumerator();
+            IEnumerator<Match> ruleMatches = RulePattern.Matches(licenseTemplate).Cast<Match>().GetEnumerator();
             var instructionStack = new Stack<ParseInstruction>();
             instructionStack.Push(new ParseInstruction(null, null));
 
@@ -83,7 +96,7 @@ namespace FileLicenseMatcher.SPDX
                 {
                     instructionStack.Peek().addSubInstruction(new ParseInstruction(null, upToTheFind));
                 }
-                Match endMatch = END_RULE_PATTERN.Match(licenseTemplate, ruleMatches.Current.Index + ruleMatches.Current.Length);
+                Match endMatch = EndRulePattern.Match(licenseTemplate, ruleMatches.Current.Index + ruleMatches.Current.Length);
                 if (!endMatch.Success)
                 {
                     throw new LicenseTemplateRuleException("Missing end of rule '>>' after text '" + upToTheFind + "'");
@@ -151,13 +164,13 @@ namespace FileLicenseMatcher.SPDX
                 bool firstLine = true;
                 while (line != null)
                 {
-                    line = END_COMMENT_PATTERN.Replace(line, "");
-                    line = START_COMMENT_PATTERN.Replace(line, "");
-                    line = BEGIN_OPTIONAL_COMMENT_PATTERN.Replace(line, "<<beginOptional>>");
+                    line = EndCommentPattern.Replace(line, "");
+                    line = StartCommentPattern.Replace(line, "");
+                    line = BeginOptionalCommentPattern.Replace(line, "<<beginOptional>>");
 
                     if (!firstLine)
                     {
-                        sb.Append("\n");
+                        sb.Append('\n');
                     }
                     else
                     {

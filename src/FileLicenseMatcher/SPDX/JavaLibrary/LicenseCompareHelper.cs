@@ -12,16 +12,25 @@ using Spdx.Licenses;
 
 namespace FileLicenseMatcher.SPDX.JavaLibrary;
 
-internal static class LicenseCompareHelper
+internal static partial class LicenseCompareHelper
 {
     private const string START_COMMENT_CHAR_PATTERN = "(//|/\\*|\\*|#|' |REM |<!--|--|;|\\(\\*|\\{-)|\\.\\\\\"";
 
-    private static readonly Regex END_COMMENT_PATTERN = new("(\\*/|-->|-}|\\*\\)|\\s\\*)\\s*$", RegexOptions.Compiled);
-    private static readonly Regex START_COMMENT_PATTERN = new("^\\s*" + START_COMMENT_CHAR_PATTERN, RegexOptions.Compiled);
-    private static readonly Regex BEGIN_OPTIONAL_COMMENT_PATTERN = new("^\\s*<<beginOptional>>\\s*" + START_COMMENT_CHAR_PATTERN, RegexOptions.Compiled);
+#if NET
+    [GeneratedRegex("(\\*/|-->|-}|\\*\\)|\\s\\*)\\s*$")]
+    private static partial Regex EndCommentPattern { get; }
+    [GeneratedRegex("^\\s*" + START_COMMENT_CHAR_PATTERN)]
+    private static partial Regex StartCommentPattern { get; }
+    [GeneratedRegex("^\\s*<<beginOptional>>\\s*" + START_COMMENT_CHAR_PATTERN)]
+    private static partial Regex BeginOptionalCommentPattern { get; }
+#else
+    private static Regex EndCommentPattern { get; } = new("(\\*/|-->|-}|\\*\\)|\\s\\*)\\s*$", RegexOptions.Compiled);
+    private static Regex StartCommentPattern { get; } = new("^\\s*" + START_COMMENT_CHAR_PATTERN, RegexOptions.Compiled);
+    private static Regex BeginOptionalCommentPattern { get; } = new("^\\s*<<beginOptional>>\\s*" + START_COMMENT_CHAR_PATTERN, RegexOptions.Compiled);
+#endif
 
     #region Additions to optimize matching performance (not available in the original java code)
-    private static readonly IImmutableDictionary<string, string> s_cleanedTemplateMap = BuildLicenseMap();
+    private static readonly ImmutableDictionary<string, string> s_cleanedTemplateMap = BuildLicenseMap();
 
     public static IEnumerable<string> GetMatchingLicenses(string licenseText)
     {
@@ -56,7 +65,7 @@ internal static class LicenseCompareHelper
         }
     }
 
-    private static IImmutableDictionary<string, string> BuildLicenseMap()
+    private static ImmutableDictionary<string, string> BuildLicenseMap()
     {
         ImmutableDictionary<string, string>.Builder builder = ImmutableDictionary.CreateBuilder<string, string>();
         foreach (KeyValuePair<string, ILicense> license in SpdxLicenseStore.Licenses)
@@ -175,14 +184,14 @@ internal static class LicenseCompareHelper
                 line = reader.ReadLine();
                 while (line != null && currentLine < end.Line)
                 {
-                    sb.Append("\n");
+                    sb.Append('\n');
                     sb.Append(line);
                     currentLine++;
                     line = reader.ReadLine();
                 }
                 if (line != null && end.Column + end.Len > 0)
                 {
-                    sb.Append("\n");
+                    sb.Append('\n');
                     sb.Append(line, 0, end.Column + end.Len);
                 }
                 return sb.ToString();
@@ -206,7 +215,7 @@ internal static class LicenseCompareHelper
      * Check whether the given text contains only a single token
      * <p>
      * A single token string is a string that contains exactly one token,
-     * as identified by the {@link LicenseTextHelper#TOKEN_SPLIT_PATTERN}.
+     * as identified by the {@link LicenseTextHelper#TokenSplitPattern}.
      * Whitespace and punctuation such as dots, commas, question marks,
      * and quotation marks are ignored.
      * </p>
@@ -221,7 +230,7 @@ internal static class LicenseCompareHelper
         {
             return false;
         }
-        MatchCollection m = LicenseTextHelper.TOKEN_SPLIT_PATTERN.Matches(text);
+        MatchCollection m = LicenseTextHelper.TokenSplitPattern.Matches(text);
         bool found = false;
         foreach (Match _ in m.Cast<Match>().Where(m => !string.IsNullOrWhiteSpace(m.Groups[1].Value)))
         {
@@ -258,13 +267,13 @@ internal static class LicenseCompareHelper
             bool firstLine = true;
             while (line != null)
             {
-                line = END_COMMENT_PATTERN.Replace(line, "");
-                line = START_COMMENT_PATTERN.Replace(line, "");
-                line = BEGIN_OPTIONAL_COMMENT_PATTERN.Replace(line, "<<beginOptional>>");
+                line = EndCommentPattern.Replace(line, "");
+                line = StartCommentPattern.Replace(line, "");
+                line = BeginOptionalCommentPattern.Replace(line, "<<beginOptional>>");
 
                 if (!firstLine)
                 {
-                    sb.Append("\n");
+                    sb.Append('\n');
                 }
                 else
                 {

@@ -1,6 +1,7 @@
 ﻿// Licensed to the project contributors.
 // The license conditions are provided in the LICENSE file located in the project root
 
+using System;
 using System.Collections.Generic;
 using FileLicenseMatcher.SPDX.JavaCore;
 
@@ -64,8 +65,12 @@ public class DifferenceDescription(bool differenceFound, string differenceMessag
             DifferenceMessage = DifferenceMessage + " when comparing to template text \"";
             if (text.Length > MAX_DIFF_TEXT_LENGTH)
             {
+#if NET
+                DifferenceMessage = string.Concat(DifferenceMessage, text.AsSpan(0, MAX_DIFF_TEXT_LENGTH), "...\"");
+#else
                 DifferenceMessage = DifferenceMessage +
                         text.Substring(0, MAX_DIFF_TEXT_LENGTH) + "...\"";
+#endif
             }
             else
             {

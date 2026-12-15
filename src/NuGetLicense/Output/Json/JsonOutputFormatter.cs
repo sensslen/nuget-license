@@ -21,7 +21,7 @@ namespace NuGetLicense.Output.Json
         {
             if (printErrorsOnly)
             {
-                results = results.Where(r => r.ValidationErrors.Any()).ToList();
+                results = results.Where(r => r.ValidationErrors.Count > 0).ToList();
             }
             else if (skipIgnoredPackages)
             {

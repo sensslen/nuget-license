@@ -8,7 +8,7 @@ namespace NuGetUtility.Test.Extensions
 {
     internal static class AutoFixtureExtensions
     {
-        public static IFixture AddCustomizations(this Fixture fixture, params Type[] customizations)
+        public static Fixture AddCustomizations(this Fixture fixture, params Type[] customizations)
         {
             foreach (Type customization in customizations)
             {

@@ -83,7 +83,7 @@ namespace NuGetLicense
                 try
                 {
                     await output.Write(os, results.OrderBy(r => r.PackageId).ThenBy(r => r.PackageVersion).ToList());
-                    return results.Count(r => r.ValidationErrors.Any());
+                    return results.Count(r => r.ValidationErrors.Count > 0);
                 }
                 finally
                 {
@@ -132,17 +132,21 @@ namespace NuGetLicense
         private async Task WriteToErrorStreamAsync(string message)
         {
             byte[] messageBytes = System.Text.Encoding.UTF8.GetBytes(message + Environment.NewLine);
+#if NETFRAMEWORK
             await errorStream.WriteAsync(messageBytes, 0, messageBytes.Length);
+#else
+            await errorStream.WriteAsync(messageBytes);
+#endif
             await errorStream.FlushAsync();
         }
 
-        private static IReadOnlyCollection<ProjectWithReferencedPackages> GetPackagesPerProject(IEnumerable<string> projects,
-                                                                                                ReferencedPackageReader reader,
-                                                                                                bool includeTransitive,
-                                                                                                string? targetFramework,
-                                                                                                bool excludePublishFalse,
-                                                                                                bool includeSharedProjects,
-                                                                                                out IReadOnlyCollection<Exception> exceptions)
+        private static List<ProjectWithReferencedPackages> GetPackagesPerProject(IEnumerable<string> projects,
+                                                                                 ReferencedPackageReader reader,
+                                                                                 bool includeTransitive,
+                                                                                 string? targetFramework,
+                                                                                 bool excludePublishFalse,
+                                                                                 bool includeSharedProjects,
+                                                                                 out IReadOnlyCollection<Exception> exceptions)
         {
             var encounteredExceptions = new List<Exception>();
             var result = new List<ProjectWithReferencedPackages>();

@@ -17,7 +17,7 @@ namespace FileLicenseMatcher.SPDX.JavaCore;
  * @author Gary O'Neall
  *
  */
-public class LicenseTemplateRule
+public partial class LicenseTemplateRule
 {
     public enum RuleType { VARIABLE, BEGIN_OPTIONAL, END_OPTIONAL }
 
@@ -27,7 +27,12 @@ public class LicenseTemplateRule
     public string? Example { get; set; }
     public string? Match { get; set; }
 
-    static readonly Regex SPLIT_REGEX = new("[^\\\\];", RegexOptions.Compiled);
+#if NET
+    [GeneratedRegex("[^\\\\];")]
+    private static partial Regex SplitRegex { get; }
+#else
+    private static Regex SplitRegex { get; } = new("[^\\\\];", RegexOptions.Compiled);
+#endif
     private const string EXAMPLE_KEYWORD = "example";
     private const string NAME_KEYWORD = "name";
     private const string ORIGINAL_KEYWORD = "original";
@@ -136,7 +141,7 @@ public class LicenseTemplateRule
         Original = null;
         Type = null;
         Match = null;
-        MatchCollection rulePartMatcher = SPLIT_REGEX.Matches(parseableLicenseTemplateRule);
+        MatchCollection rulePartMatcher = SplitRegex.Matches(parseableLicenseTemplateRule);
         int start = 0;
         // parse out the first field - should be the rule type
         string typeStr;

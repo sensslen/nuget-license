@@ -20,7 +20,7 @@ namespace NuGetLicense.Serialization
             writer.WriteStartObject();
             foreach (System.Reflection.PropertyInfo propertyInfo in value.GetType().GetProperties())
             {
-                if (propertyInfo.Name == nameof(value.ValidationErrors) && !value.ValidationErrors.Any())
+                if (propertyInfo.Name == nameof(value.ValidationErrors) && value.ValidationErrors.Count == 0)
                 {
                     continue;
                 }

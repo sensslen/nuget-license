@@ -35,7 +35,7 @@ namespace NuGetUtility.Output.Table
             string[][] rowElements = row.Select(GetLines).ToArray();
             for (int i = 0; i < _titles.Length; i++)
             {
-                int maxLineLength = rowElements[i].Any() ? rowElements[i].Max(line => line.Length) : 0;
+                int maxLineLength = rowElements[i].Length > 0 ? rowElements[i].Max(line => line.Length) : 0;
                 if (maxLineLength > _lengths[i])
                 {
                     _lengths[i] = maxLineLength;
