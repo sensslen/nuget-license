@@ -17,16 +17,16 @@ internal static partial class LicenseCompareHelper
     private const string START_COMMENT_CHAR_PATTERN = "(//|/\\*|\\*|#|' |REM |<!--|--|;|\\(\\*|\\{-)|\\.\\\\\"";
 
 #if NET
-    [GeneratedRegex("(\\*/|-->|-}|\\*\\)|\\s\\*)\\s*$")]
-    private static partial Regex EndCommentPattern { get; }
-    [GeneratedRegex("^\\s*" + START_COMMENT_CHAR_PATTERN)]
-    private static partial Regex StartCommentPattern { get; }
-    [GeneratedRegex("^\\s*<<beginOptional>>\\s*" + START_COMMENT_CHAR_PATTERN)]
-    private static partial Regex BeginOptionalCommentPattern { get; }
+    [GeneratedRegex("(\\*/|-->|-}|\\*\\)|\\s\\*)\\s*$", RegexOptions.None, RegexTimeout.Milliseconds)]
+    internal static partial Regex EndCommentPattern { get; }
+    [GeneratedRegex("^\\s*" + START_COMMENT_CHAR_PATTERN, RegexOptions.None, RegexTimeout.Milliseconds)]
+    internal static partial Regex StartCommentPattern { get; }
+    [GeneratedRegex("^\\s*<<beginOptional>>\\s*" + START_COMMENT_CHAR_PATTERN, RegexOptions.None, RegexTimeout.Milliseconds)]
+    internal static partial Regex BeginOptionalCommentPattern { get; }
 #else
-    private static Regex EndCommentPattern { get; } = new("(\\*/|-->|-}|\\*\\)|\\s\\*)\\s*$", RegexOptions.Compiled);
-    private static Regex StartCommentPattern { get; } = new("^\\s*" + START_COMMENT_CHAR_PATTERN, RegexOptions.Compiled);
-    private static Regex BeginOptionalCommentPattern { get; } = new("^\\s*<<beginOptional>>\\s*" + START_COMMENT_CHAR_PATTERN, RegexOptions.Compiled);
+    internal static Regex EndCommentPattern { get; } = new("(\\*/|-->|-}|\\*\\)|\\s\\*)\\s*$", RegexOptions.Compiled, RegexTimeout.Value);
+    internal static Regex StartCommentPattern { get; } = new("^\\s*" + START_COMMENT_CHAR_PATTERN, RegexOptions.Compiled, RegexTimeout.Value);
+    internal static Regex BeginOptionalCommentPattern { get; } = new("^\\s*<<beginOptional>>\\s*" + START_COMMENT_CHAR_PATTERN, RegexOptions.Compiled, RegexTimeout.Value);
 #endif
 
     #region Additions to optimize matching performance (not available in the original java code)

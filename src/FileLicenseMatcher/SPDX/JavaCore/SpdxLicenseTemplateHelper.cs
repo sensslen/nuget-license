@@ -23,13 +23,13 @@ public static partial class SpdxLicenseTemplateHelper
     private const string START_RULE = "<<";
     private const string END_RULE = ">>";
 #if NET
-    [GeneratedRegex(START_RULE + "\\s*(beginOptional|endOptional|var)")]
+    [GeneratedRegex(START_RULE + "\\s*(beginOptional|endOptional|var)", RegexOptions.None, RegexTimeout.Milliseconds)]
     public static partial Regex RulePattern { get; }
-    [GeneratedRegex(END_RULE)]
+    [GeneratedRegex(END_RULE, RegexOptions.None, RegexTimeout.Milliseconds)]
     public static partial Regex EndRulePattern { get; }
 #else
-    public static Regex RulePattern { get; } = new(START_RULE + "\\s*(beginOptional|endOptional|var)", RegexOptions.Compiled);
-    public static Regex EndRulePattern { get; } = new(END_RULE, RegexOptions.Compiled);
+    public static Regex RulePattern { get; } = new(START_RULE + "\\s*(beginOptional|endOptional|var)", RegexOptions.Compiled, RegexTimeout.Value);
+    public static Regex EndRulePattern { get; } = new(END_RULE, RegexOptions.Compiled, RegexTimeout.Value);
 #endif
 
     /**

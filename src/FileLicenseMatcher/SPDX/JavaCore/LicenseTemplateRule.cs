@@ -28,10 +28,10 @@ public partial class LicenseTemplateRule
     public string? Match { get; set; }
 
 #if NET
-    [GeneratedRegex("[^\\\\];")]
+    [GeneratedRegex("[^\\\\];", RegexOptions.None, RegexTimeout.Milliseconds)]
     private static partial Regex SplitRegex { get; }
 #else
-    private static Regex SplitRegex { get; } = new("[^\\\\];", RegexOptions.Compiled);
+    private static Regex SplitRegex { get; } = new("[^\\\\];", RegexOptions.Compiled, RegexTimeout.Value);
 #endif
     private const string EXAMPLE_KEYWORD = "example";
     private const string NAME_KEYWORD = "name";

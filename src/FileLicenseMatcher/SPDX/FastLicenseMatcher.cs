@@ -17,31 +17,10 @@ namespace FileLicenseMatcher.SPDX
     /// This class implements a faster way to match licenses as compared to the LicenseMatcher class.
     /// The code is not as close to the original java code as the LicenseMatcher class.
     /// </summary>
-    public partial class FastLicenseMatcher : IFileLicenseMatcher
+    public class FastLicenseMatcher : IFileLicenseMatcher
     {
         private const string START_RULE = "<<";
         private const string END_RULE = ">>";
-
-        private const string START_COMMENT_CHAR_PATTERN = "(//|/\\*|\\*|#|' |REM |<!--|--|;|\\(\\*|\\{-)|\\.\\\\\"";
-
-#if NET
-        [GeneratedRegex(START_RULE + "\\s*(beginOptional|endOptional|var)")]
-        private static partial Regex RulePattern { get; }
-        [GeneratedRegex(END_RULE)]
-        private static partial Regex EndRulePattern { get; }
-        [GeneratedRegex("(\\*/|-->|-}|\\*\\)|\\s\\*)\\s*$")]
-        private static partial Regex EndCommentPattern { get; }
-        [GeneratedRegex("^\\s*" + START_COMMENT_CHAR_PATTERN)]
-        private static partial Regex StartCommentPattern { get; }
-        [GeneratedRegex("^\\s*<<beginOptional>>\\s*" + START_COMMENT_CHAR_PATTERN)]
-        private static partial Regex BeginOptionalCommentPattern { get; }
-#else
-        private static Regex RulePattern { get; } = new(START_RULE + "\\s*(beginOptional|endOptional|var)", RegexOptions.Compiled);
-        private static Regex EndRulePattern { get; } = new(END_RULE, RegexOptions.Compiled);
-        private static Regex EndCommentPattern { get; } = new("(\\*/|-->|-}|\\*\\)|\\s\\*)\\s*$", RegexOptions.Compiled);
-        private static Regex StartCommentPattern { get; } = new("^\\s*" + START_COMMENT_CHAR_PATTERN, RegexOptions.Compiled);
-        private static Regex BeginOptionalCommentPattern { get; } = new("^\\s*<<beginOptional>>\\s*" + START_COMMENT_CHAR_PATTERN, RegexOptions.Compiled);
-#endif
 
         private readonly IImmutableDictionary<string, ParseInstruction> _templateInstructions;
 
@@ -84,7 +63,7 @@ namespace FileLicenseMatcher.SPDX
         private static ParseInstruction ParseTemplate(ILicense license)
         {
             string licenseTemplate = removeCommentChars(string.IsNullOrWhiteSpace(license.StandardLicenseTemplate) ? license.LicenseText : license.StandardLicenseTemplate);
-            IEnumerator<Match> ruleMatches = RulePattern.Matches(licenseTemplate).Cast<Match>().GetEnumerator();
+            IEnumerator<Match> ruleMatches = SpdxLicenseTemplateHelper.RulePattern.Matches(licenseTemplate).Cast<Match>().GetEnumerator();
             var instructionStack = new Stack<ParseInstruction>();
             instructionStack.Push(new ParseInstruction(null, null));
 
@@ -96,7 +75,7 @@ namespace FileLicenseMatcher.SPDX
                 {
                     instructionStack.Peek().addSubInstruction(new ParseInstruction(null, upToTheFind));
                 }
-                Match endMatch = EndRulePattern.Match(licenseTemplate, ruleMatches.Current.Index + ruleMatches.Current.Length);
+                Match endMatch = SpdxLicenseTemplateHelper.EndRulePattern.Match(licenseTemplate, ruleMatches.Current.Index + ruleMatches.Current.Length);
                 if (!endMatch.Success)
                 {
                     throw new LicenseTemplateRuleException("Missing end of rule '>>' after text '" + upToTheFind + "'");
@@ -164,9 +143,9 @@ namespace FileLicenseMatcher.SPDX
                 bool firstLine = true;
                 while (line != null)
                 {
-                    line = EndCommentPattern.Replace(line, "");
-                    line = StartCommentPattern.Replace(line, "");
-                    line = BeginOptionalCommentPattern.Replace(line, "<<beginOptional>>");
+                    line = LicenseCompareHelper.EndCommentPattern.Replace(line, "");
+                    line = LicenseCompareHelper.StartCommentPattern.Replace(line, "");
+                    line = LicenseCompareHelper.BeginOptionalCommentPattern.Replace(line, "<<beginOptional>>");
 
                     if (!firstLine)
                     {
