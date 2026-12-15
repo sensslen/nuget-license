@@ -28,7 +28,7 @@ public static partial class LicenseTextHelper
     [GeneratedRegex(TOKEN_SPLIT_REGEX, RegexOptions.None, RegexTimeout.Milliseconds)]
     public static partial Regex TokenSplitPattern { get; }
 #else
-    public static Regex TokenSplitPattern { get; } = new(TOKEN_SPLIT_REGEX, RegexOptions.Compiled, RegexTimeout.Value);
+    public static Regex TokenSplitPattern { get; } = new(TOKEN_SPLIT_REGEX, RegexOptions.Compiled, RegexTimeout.Duration);
 #endif
     private static readonly ImmutableHashSet<string> PUNCTUATION = [".", ",", "?", "\"", "'", "(", ")", ";", ":", "/", "[", "]", "<", ">"];
     // most of these are comments for common programming languages (C style, Java, Ruby, Python)
@@ -63,20 +63,20 @@ public static partial class LicenseTextHelper
     [GeneratedRegex("\\(c\\)", RegexOptions.IgnoreCase, RegexTimeout.Milliseconds)]
     private static partial Regex CopyrightSymbolPattern { get; }
 #else
-    private static Regex DashesRegex { get; } = new("[\\u2010\\u2011\\u2012\\u2013\\u2014\\u2015\\uFE58\\uFF0D\\-]{1,2}", RegexOptions.Compiled, RegexTimeout.Value);
-    private static Regex SpacePattern { get; } = new("[\\u202F\\u2007\\u2060\\u2009]", RegexOptions.Compiled, RegexTimeout.Value);
-    private static Regex CommaPattern { get; } = new("[\\uFF0C\\uFE10\\uFE50]", RegexOptions.None, RegexTimeout.Value);
-    private static Regex PerCentPattern { get; } = new("per cent", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Value);
-    private static Regex CopyrightHolderPattern { get; } = new("copyright holder", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Value);
-    private static Regex CopyrightHoldersPattern { get; } = new("copyright holders", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Value);
-    private static Regex CopyrightOwnersPattern { get; } = new("copyright owners", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Value);
-    private static Regex CopyrightOwnerPattern { get; } = new("copyright owner", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Value);
-    private static Regex PerCentPatternLf { get; } = new("per\\s{0,100}\\n{1,10}\\s{0,100}cent", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Value);
-    private static Regex CopyrightHoldersPatternLf { get; } = new("copyright\\s{0,100}\\n{1,10}\\s{0,100}holders", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Value);
-    private static Regex CopyrightHolderPatternLf { get; } = new("copyright\\s{0,100}\\n{1,10}\\s{0,100}holder", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Value);
-    private static Regex CopyrightOwnersPatternLf { get; } = new("copyright\\s{0,100}\\n{1,10}\\s{0,100}owners", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Value);
-    private static Regex CopyrightOwnerPatternLf { get; } = new("copyright\\s{0,100}\\n{1,10}\\s{0,100}owner", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Value);
-    private static Regex CopyrightSymbolPattern { get; } = new("\\(c\\)", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Value);
+    private static Regex DashesRegex { get; } = new("[\\u2010\\u2011\\u2012\\u2013\\u2014\\u2015\\uFE58\\uFF0D\\-]{1,2}", RegexOptions.Compiled, RegexTimeout.Duration);
+    private static Regex SpacePattern { get; } = new("[\\u202F\\u2007\\u2060\\u2009]", RegexOptions.Compiled, RegexTimeout.Duration);
+    private static Regex CommaPattern { get; } = new("[\\uFF0C\\uFE10\\uFE50]", RegexOptions.None, RegexTimeout.Duration);
+    private static Regex PerCentPattern { get; } = new("per cent", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Duration);
+    private static Regex CopyrightHolderPattern { get; } = new("copyright holder", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Duration);
+    private static Regex CopyrightHoldersPattern { get; } = new("copyright holders", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Duration);
+    private static Regex CopyrightOwnersPattern { get; } = new("copyright owners", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Duration);
+    private static Regex CopyrightOwnerPattern { get; } = new("copyright owner", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Duration);
+    private static Regex PerCentPatternLf { get; } = new("per\\s{0,100}\\n{1,10}\\s{0,100}cent", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Duration);
+    private static Regex CopyrightHoldersPatternLf { get; } = new("copyright\\s{0,100}\\n{1,10}\\s{0,100}holders", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Duration);
+    private static Regex CopyrightHolderPatternLf { get; } = new("copyright\\s{0,100}\\n{1,10}\\s{0,100}holder", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Duration);
+    private static Regex CopyrightOwnersPatternLf { get; } = new("copyright\\s{0,100}\\n{1,10}\\s{0,100}owners", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Duration);
+    private static Regex CopyrightOwnerPatternLf { get; } = new("copyright\\s{0,100}\\n{1,10}\\s{0,100}owner", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Duration);
+    private static Regex CopyrightSymbolPattern { get; } = new("\\(c\\)", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout.Duration);
 #endif
     public static readonly ImmutableDictionary<string, string> NORMALIZE_TOKENS = ImmutableDictionary.CreateRange(
         [
@@ -315,9 +315,9 @@ public static partial class LicenseTextHelper
     [GeneratedRegex("[—–]", RegexOptions.None, RegexTimeout.Milliseconds)]
     private static partial Regex DashPattern { get; }
 #else
-    private static Regex SingleQuotePattern { get; } = new("[‘’‛‚`]", RegexOptions.Compiled, RegexTimeout.Value);
-    private static Regex DoubleQuotePattern { get; } = new("[“”‟„]", RegexOptions.Compiled, RegexTimeout.Value);
-    private static Regex DashPattern { get; } = new("[—–]", RegexOptions.Compiled, RegexTimeout.Value);
+    private static Regex SingleQuotePattern { get; } = new("[‘’‛‚`]", RegexOptions.Compiled, RegexTimeout.Duration);
+    private static Regex DoubleQuotePattern { get; } = new("[“”‟„]", RegexOptions.Compiled, RegexTimeout.Duration);
+    private static Regex DashPattern { get; } = new("[—–]", RegexOptions.Compiled, RegexTimeout.Duration);
 #endif
     public static string normalizeText(string s)
     {
@@ -340,7 +340,7 @@ public static partial class LicenseTextHelper
     [GeneratedRegex("[-=*]{3,}\\s*$", RegexOptions.None, RegexTimeout.Milliseconds)]
     private static partial Regex RemoveLineSeparatorsRegex { get; }
 #else
-    private static Regex RemoveLineSeparatorsRegex { get; } = new("[-=*]{3,}\\s*$", RegexOptions.Compiled, RegexTimeout.Value);
+    private static Regex RemoveLineSeparatorsRegex { get; } = new("[-=*]{3,}\\s*$", RegexOptions.Compiled, RegexTimeout.Duration);
 #endif
     public static string removeLineSeparators(string s)
     {

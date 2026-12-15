@@ -12,23 +12,8 @@ using Spdx.Licenses;
 
 namespace FileLicenseMatcher.SPDX.JavaLibrary;
 
-internal static partial class LicenseCompareHelper
+internal static class LicenseCompareHelper
 {
-    private const string START_COMMENT_CHAR_PATTERN = "(//|/\\*|\\*|#|' |REM |<!--|--|;|\\(\\*|\\{-)|\\.\\\\\"";
-
-#if NET
-    [GeneratedRegex("(\\*/|-->|-}|\\*\\)|\\s\\*)\\s*$", RegexOptions.None, RegexTimeout.Milliseconds)]
-    internal static partial Regex EndCommentPattern { get; }
-    [GeneratedRegex("^\\s*" + START_COMMENT_CHAR_PATTERN, RegexOptions.None, RegexTimeout.Milliseconds)]
-    internal static partial Regex StartCommentPattern { get; }
-    [GeneratedRegex("^\\s*<<beginOptional>>\\s*" + START_COMMENT_CHAR_PATTERN, RegexOptions.None, RegexTimeout.Milliseconds)]
-    internal static partial Regex BeginOptionalCommentPattern { get; }
-#else
-    internal static Regex EndCommentPattern { get; } = new("(\\*/|-->|-}|\\*\\)|\\s\\*)\\s*$", RegexOptions.Compiled, RegexTimeout.Value);
-    internal static Regex StartCommentPattern { get; } = new("^\\s*" + START_COMMENT_CHAR_PATTERN, RegexOptions.Compiled, RegexTimeout.Value);
-    internal static Regex BeginOptionalCommentPattern { get; } = new("^\\s*<<beginOptional>>\\s*" + START_COMMENT_CHAR_PATTERN, RegexOptions.Compiled, RegexTimeout.Value);
-#endif
-
     #region Additions to optimize matching performance (not available in the original java code)
     private static readonly ImmutableDictionary<string, string> s_cleanedTemplateMap = BuildLicenseMap();
 
@@ -267,9 +252,9 @@ internal static partial class LicenseCompareHelper
             bool firstLine = true;
             while (line != null)
             {
-                line = EndCommentPattern.Replace(line, "");
-                line = StartCommentPattern.Replace(line, "");
-                line = BeginOptionalCommentPattern.Replace(line, "<<beginOptional>>");
+                line = CommentPatterns.EndCommentPattern.Replace(line, "");
+                line = CommentPatterns.StartCommentPattern.Replace(line, "");
+                line = CommentPatterns.BeginOptionalCommentPattern.Replace(line, "<<beginOptional>>");
 
                 if (!firstLine)
                 {

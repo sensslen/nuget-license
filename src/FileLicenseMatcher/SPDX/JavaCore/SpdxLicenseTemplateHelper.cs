@@ -28,8 +28,8 @@ public static partial class SpdxLicenseTemplateHelper
     [GeneratedRegex(END_RULE, RegexOptions.None, RegexTimeout.Milliseconds)]
     public static partial Regex EndRulePattern { get; }
 #else
-    public static Regex RulePattern { get; } = new(START_RULE + "\\s*(beginOptional|endOptional|var)", RegexOptions.Compiled, RegexTimeout.Value);
-    public static Regex EndRulePattern { get; } = new(END_RULE, RegexOptions.Compiled, RegexTimeout.Value);
+    public static Regex RulePattern { get; } = new(START_RULE + "\\s*(beginOptional|endOptional|var)", RegexOptions.Compiled, RegexTimeout.Duration);
+    public static Regex EndRulePattern { get; } = new(END_RULE, RegexOptions.Compiled, RegexTimeout.Duration);
 #endif
 
     /**

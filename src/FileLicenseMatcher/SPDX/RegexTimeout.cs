@@ -5,12 +5,13 @@
 using System;
 #endif
 
-namespace FileLicenseMatcher.SPDX;
-
-internal static class RegexTimeout
+namespace FileLicenseMatcher.SPDX
 {
-    public const int Milliseconds = 10_000;
+    internal static class RegexTimeout
+    {
+        public const int Milliseconds = 10_000;
 #if !NET
-    public static readonly TimeSpan Value = TimeSpan.FromMilliseconds(Milliseconds);
+        public static TimeSpan Duration { get; } = TimeSpan.FromMilliseconds(Milliseconds);
 #endif
+    }
 }

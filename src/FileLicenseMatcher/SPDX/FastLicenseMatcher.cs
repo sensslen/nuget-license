@@ -143,9 +143,9 @@ namespace FileLicenseMatcher.SPDX
                 bool firstLine = true;
                 while (line != null)
                 {
-                    line = LicenseCompareHelper.EndCommentPattern.Replace(line, "");
-                    line = LicenseCompareHelper.StartCommentPattern.Replace(line, "");
-                    line = LicenseCompareHelper.BeginOptionalCommentPattern.Replace(line, "<<beginOptional>>");
+                    line = CommentPatterns.EndCommentPattern.Replace(line, "");
+                    line = CommentPatterns.StartCommentPattern.Replace(line, "");
+                    line = CommentPatterns.BeginOptionalCommentPattern.Replace(line, "<<beginOptional>>");
 
                     if (!firstLine)
                     {
